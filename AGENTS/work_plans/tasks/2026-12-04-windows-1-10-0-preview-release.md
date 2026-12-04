@@ -5,7 +5,7 @@
 - 상태: in_progress
 - 생성일 / 마지막 갱신: 2026-12-04
 - 기능 기준: `734ac6e703d96d93f2a3bbdb4561ed3fd0bba70d` (main)
-- 게시 상태: 준비 중. 사용자에게 검증 결과와 릴리스 노트를 제시하기 전에는 태그·GitHub Release·자산을 게시하지 않는다.
+- 게시 상태: 로컬 후보 준비·검증 완료, 사용자 게시 전 확인 대기. 태그·GitHub Release·자산은 아직 게시하지 않았다.
 
 ## 목표와 범위
 
@@ -19,11 +19,11 @@
 
 - [x] 최신 main·기존 Windows 태그와 버전 규칙 확인
 - [x] 앱·Assembly/File·패키지 버전과 배포 계약 테스트를 1.10.0.25로 갱신
-- [ ] 배포 계약 테스트 → 전체 Debug/Release 테스트·빌드
-- [ ] x64 설치기·SHA256SUMS 생성, 버전·자산 구성 검증
-- [ ] 새 버전 격리 네이티브 UI 검증과 원본 데이터 보존
-- [ ] 데이터/설치본 백업 후 업데이트 설치·파일 일치·실행·데이터 보존 검증
-- [ ] 릴리스 노트와 검증 결과를 사용자에게 제시
+- [x] 배포 계약 테스트 → 전체 Debug/Release 테스트·빌드
+- [x] x64 설치기·SHA256SUMS 생성, 버전·자산 구성 검증
+- [x] 새 버전 격리 네이티브 UI 검증과 원본 데이터 보존
+- [x] 데이터/설치본 백업 후 업데이트 설치·파일 일치·실행·데이터 보존 검증
+- [x] 릴리스 노트와 검증 결과를 사용자에게 제시
 
 ### 게시 (별도 확인 후)
 
@@ -39,3 +39,22 @@ Debug·Release 각 396개 및 네이티브 통합 54개는 기능 기준 커밋�
 ## 진행 로그
 
 - 2026-12-04: 사용자 요청에 따라 버전·Preview 준비 시작. 원격 main과 로컬 기능 커밋이 일치하고 작업 트리는 깨끗했다. 이전 릴리스 `windows-v1.9.2-preview.1`을 유지한다.
+
+- 2026-12-04: 배포 계약 9개, Debug·Release 전체 단위 각 396개(27/82/30/107/113/37), 두 구성 빌드 경고·오류 0. 로그는 `build/windows-1.10.0-preview/{Debug,Release}-{build,test}.log`에 보존했다.
+- 2026-12-04: 준비 소스를 로컬 커밋 `687ecb8729287c1a997092ab178c09c3785b83bb`으로 고정하고 깨끗한 작업 트리에서 최종 publish를 수행했다. EXE 버전 `1.10.0.25`, ProductVersion `1.10.0+687ecb8729287c1a997092ab178c09c3785b83bb`, PE machine `8664`(x64), unpackaged 출력의 AppxManifest 부재를 확인했다. 최초 커밋 전 후보는 `build/windows-1.10.0-preview/preliminary/`에 보관하고 게시 대상에서 제외한다.
+- 2026-12-04: 최종 publish 격리 네이티브 검사 54개 모두 통과. 첫 후보에서도 54개 통과했다. 원본 데이터 84파일의 해시는 QA 전후 동일하다. 정상 종료 후 기존 데이터 84파일·설치본 556파일 백업과 각 SHA-256 검증을 완료했다.
+
+- 2026-12-04: 최종 설치기는 65,346,360 bytes, SHA-256 `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735`, 서명 상태 `NotSigned`다. `SHA256SUMS.txt`는 108 bytes이며 설치기 hash/파일명과 일치한다. 이전 `1.9.2.24` 설치기의 hash는 기존 게시 기록과 동일하다.
+- 2026-12-04: 최종 설치기 업데이트 exit 0, publish 554파일과 설치 파일의 SHA-256 일치, 버전/소스 커밋 일치와 응답을 확인했다. 설치 전후·첫 실행 후 기존 사용자 데이터 84파일 모두 byte hash가 같고 schema-v17·펫 4개·프로필 5개를 유지한다. 새 버전 설치 앱은 실행해 두었다. 로그/결과: `build/windows-1.10.0-preview/install.log`, `installation-verification.json`.
+
+## 게시 전 전달물
+
+- 소스/예정 태그 대상: `687ecb8729287c1a997092ab178c09c3785b83bb` (준비 커밋, 아직 원격에 푸시하지 않음)
+- 제목: `MonglePet Windows 1.10.0 Preview 1`
+- 태그: `windows-v1.10.0-preview.1` (미생성)
+- 채널: GitHub Pre-release, x64 미서명 EXE
+- 설치기: `dist/windows-exe/1.10.0.25/MonglePet-Windows-1.10.0.25-x64-Setup.exe`
+- 체크섬: `dist/windows-exe/1.10.0.25/SHA256SUMS.txt`
+- 릴리스 노트: `apps/windows/distribution/releases/1.10.0-preview.1.md`
+- 백업: `build/windows-1.10.0-preview/backup/user-data`, `backup/installed-app`
+- 원격 태그·Release·자산 업로드·다운로드 링크 교체는 수행하지 않았다. 현재 공개 Windows Preview는 계속 1.9.2다.

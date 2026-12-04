@@ -2,10 +2,11 @@
 
 ## 게시 전 후보: 1.10.0 Preview 1
 
-Windows `1.10.0.25`를 `MonglePet Windows 1.10.0 Preview 1`로 준비 중이다. 예정 태그는 `windows-v1.10.0-preview.1`이며 아직 생성·게시하지 않았다. 현재 공개 릴리스와 다운로드 링크는 아래 `1.9.2.24`를 유지한다.
+Windows `1.10.0.25`를 `MonglePet Windows 1.10.0 Preview 1`로 준비했고 로컬 검증을 완료했다. 예정 태그는 `windows-v1.10.0-preview.1`이며 아직 생성·게시하지 않았다. 현재 공개 릴리스와 다운로드 링크는 아래 `1.9.2.24`를 유지한다.
 
 - [릴리스 노트 초안](releases/1.10.0-preview.1.md)
 - [버전·설치기·데이터 보존 검증 계획](../../../AGENTS/work_plans/tasks/2026-12-04-windows-1-10-0-preview-release.md)
+- 최종 설치기: 65,346,360 bytes, SHA-256 `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735`, 미서명.
 - 공개 예정 자산: `MonglePet-Windows-1.10.0.25-x64-Setup.exe`, `SHA256SUMS.txt`
 - 게시 전 결과를 사용자에게 제시하며, GitHub Pre-release와 원격 자산 검증은 별도 게시 단계다.
 
