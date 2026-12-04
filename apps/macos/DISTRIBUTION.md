@@ -23,8 +23,8 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 - 두 값이 바뀌면 `MonglePetVersionTests`의 기대값도 같은 커밋에서 갱신합니다.
 - `.monglepet` 패키지 스키마 버전은 앱 마케팅 버전과 별도로 관리합니다.
 
-현재 Preview 후보는 편집 보호·독립 설정 보존과 조건 규칙의 조건 유지 중
-연속 재생을 포함한 `1.9.1 (20)`입니다.
+현재 Preview 후보는 공통 이동 범위·알파 겹침 판정·설정 UX/성능 개선과
+schema-v17을 포함한 `1.10.0 (21)`입니다.
 코드나 설정이 다시 바뀌면 빌드 번호와
 `MonglePetVersionTests` 기대값을 함께 올립니다.
 
@@ -46,7 +46,8 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 선택한 펫의 이미지 용량과 단계별 내보내기 진행률은 새 기능선
 `macos-v1.9.0-preview.1`로 게시했습니다.
 편집 중 변경 보호와 조건 규칙 재생 보정은 schema 비변경 patch 후보
-`macos-v1.9.1-preview.1`로 게시합니다.
+`macos-v1.9.1-preview.1`로 게시했습니다.
+공통 이동 범위와 설정 개선은 새 기능선 `macos-v1.10.0-preview.1`로 준비합니다.
 
 ## 현재 배포 상태
 
@@ -110,9 +111,9 @@ apps/macos/Scripts/build-preview-zip.zsh
 
 개인 Mac에서 검증을 마치면 GitHub Release에 다음 세 파일을 함께 올립니다.
 
-- `MonglePet-1.9.1-build.20-preview.zip`
-- `MonglePet-1.9.1-build.20-preview.zip.sha256`
-- `MonglePet-1.9.1-build.20-preview.manifest.txt`
+- `MonglePet-1.10.0-build.21-preview.zip`
+- `MonglePet-1.10.0-build.21-preview.zip.sha256`
+- `MonglePet-1.10.0-build.21-preview.manifest.txt`
 
 Release 설명에는 미서명·미공증 Preview라는 점, 지원 macOS 버전, 설치 후
 첫 실행 확인 방법과 알려진 제한을 명시합니다.

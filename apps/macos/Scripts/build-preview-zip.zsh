@@ -72,6 +72,13 @@ for output_path in "$zip_path" "$checksum_path" "$manifest_path"; do
     fi
 done
 
+# Keep source, asset, and bundled dependency notices with the distributed app.
+legal_dir="$app_path/Contents/Resources/Legal"
+mkdir -p "$legal_dir"
+for notice in LICENSE NOTICE ASSET_LICENSE.md THIRD_PARTY_NOTICES.md; do
+    cp "$repo_root/$notice" "$legal_dir/$notice"
+done
+
 ditto -c -k --sequesterRsrc --keepParent "$app_path" "$zip_path"
 (
     cd "$output_dir"

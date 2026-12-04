@@ -338,6 +338,9 @@ final class MonglePetUITests: XCTestCase {
             ]
             .exists
         )
+        // The built-in pet defaults to cursor avoidance, which disables petting.
+        // Select a mode that offers petting before checking its settings screen.
+        app.buttons["monglepet.settings.movementMode.cursorFollowing"].click()
         selectSettingsDestination(
             "monglepet.settings.navigation.interaction",
             in: app
