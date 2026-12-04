@@ -109,13 +109,13 @@ macOS ZIP도 GitHub의 버전 고정 URL을 원본으로 사용한다. 자체 �
 ```markdown
 ## MonglePet macOS 1.10.0 Preview 1
 
-편집 중 변경 보호와 설정 저장 오류 복구를 보완하고, 앱 사용·입력 없음 규칙이 조건 유지 중 행동을 계속 재생하도록 수정한 MonglePet macOS `1.9.1 (20)` 미서명·미공증 Preview입니다. 패키지 상한은 30 MiB이며 기존 PNG·설정 호환성을 유지합니다. 현재 파일은 제한된 테스터용으로 제공합니다.
+공통 이동 범위, 투명 픽셀을 제외한 겹침 판정과 설정 화면의 UX·성능을 개선한 MonglePet macOS `1.10.0 (21)` 미서명·미공증 Preview입니다. 패키지 상한은 30 MiB입니다. 설정은 schema-v17로 마이그레이션되며 이전 앱으로 돌아가면 설정 쓰기가 제한될 수 있습니다. 현재 파일은 제한된 테스터용으로 제공합니다.
 
 [macOS용 Preview ZIP 다운로드](https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.zip)
 
 - 지원 환경: macOS 14 이상, Apple Silicon 및 Intel Mac
-- 파일 크기: 약 11.11 MiB
-- 버전: 1.9.1 (20)
+- 파일 크기: 약 11.25 MiB
+- 버전: 1.10.0 (21)
 - SHA-256: `CF443B4D849436130AE3B94DAC7CC4976CA01C049DBFC4E0B8C0C4C0A28157FF`
 
 ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이동하세요. 이 빌드는 Developer ID로 서명되지 않았고 Apple 공증을 받지 않았으므로 최초 실행이 차단될 수 있습니다. 공식 GitHub Release에서 내려받았고 SHA-256이 위 값과 일치하는 경우에만 `시스템 설정 → 개인정보 보호 및 보안`에서 MonglePet의 개별 실행 허용 여부를 판단해 주세요. Gatekeeper를 끄거나 quarantine을 제거하지 마세요.
@@ -161,7 +161,7 @@ ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이�
 
 <section aria-labelledby="monglepet-macos-preview-title">
   <h2 id="monglepet-macos-preview-title">MonglePet macOS 1.10.0 Preview 1</h2>
-  <p>편집 보호와 조건 규칙 재생을 보완한 미서명·미공증 제한 테스터용 Preview입니다.</p>
+  <p>공통 이동 범위와 설정 UX·성능을 개선한 미서명·미공증 제한 테스터용 Preview입니다. 설정 schema-v17은 이전 앱에서 쓰기가 제한될 수 있습니다.</p>
   <p>
     <a href="https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.zip">
       macOS용 Preview ZIP 다운로드
@@ -169,7 +169,7 @@ ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이�
   </p>
   <ul>
     <li>macOS 14 이상 · Apple Silicon 및 Intel Mac</li>
-    <li>버전 1.9.1 (20) · 약 11.11 MiB</li>
+    <li>버전 1.10.0 (21) · 약 11.25 MiB</li>
     <li>Developer ID 미서명 · Apple 미공증</li>
   </ul>
   <p>
