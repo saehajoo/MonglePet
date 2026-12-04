@@ -16,24 +16,74 @@ internal sealed record WindowsDecodedImage(
 
 internal sealed class WindowsDecodedImageCache
 {
-    private readonly Dictionary<string, Task<WindowsDecodedImage>> _images =
+    private static readonly object CacheLock = new();
+    private static readonly Dictionary<string, Task<WindowsDecodedImage>> Images =
         new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, (long Length, long Modified)> Stamps = new(StringComparer.OrdinalIgnoreCase);
 
-    public Task<WindowsDecodedImage> GetAsync(string path)
+    public async Task<WindowsDecodedImage> GetAsync(string path)
     {
         string fullPath = System.IO.Path.GetFullPath(path);
-        if (!_images.TryGetValue(fullPath, out Task<WindowsDecodedImage>? image))
+        var stamp = await Task.Run(() =>
         {
-            image = DecodeAsync(fullPath);
-            _images.Add(fullPath, image);
+            var file = new FileInfo(fullPath);
+            return (file.Length, file.LastWriteTimeUtc.Ticks);
+        });
+        Task<WindowsDecodedImage> result;
+        lock (CacheLock)
+        {
+            if (!Stamps.TryGetValue(fullPath, out var previous) || previous != stamp) Images.Remove(fullPath);
+            if (!Images.TryGetValue(fullPath, out Task<WindowsDecodedImage>? image))
+            {
+                // WinRT I/O and the pixel buffer copy both run outside the UI thread.
+                image = Task.Run(() => DecodeAsync(fullPath));
+                Images.Add(fullPath, image);
+                Stamps[fullPath] = stamp;
+                _ = image.ContinueWith(completed =>
+                {
+                    lock (CacheLock)
+                    {
+                        if (completed.IsFaulted || completed.IsCanceled)
+                        {
+                            if (Images.TryGetValue(fullPath, out var current) && ReferenceEquals(current, completed))
+                            {
+                                Images.Remove(fullPath);
+                                Stamps.Remove(fullPath);
+                            }
+                        }
+                        while (Images.Count > 16 || Images.Values.Where(t => t.IsCompletedSuccessfully).Sum(t => (long)t.Result.BgraPixels.Length) > 128 * 1024 * 1024)
+                        {
+                            string? oldest = Images.FirstOrDefault(pair => pair.Value.IsCompleted).Key;
+                            if (oldest is null) break;
+                            Images.Remove(oldest);
+                            Stamps.Remove(oldest);
+                        }
+                    }
+                }, TaskScheduler.Default);
+            }
+            result = image;
         }
-        return image;
+        return await result;
+    }
+
+    public static void InvalidateDirectory(string directory)
+    {
+        string prefix = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        lock (CacheLock)
+            foreach (string key in Images.Keys.Where(key => key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToArray())
+            {
+                Images.Remove(key);
+                Stamps.Remove(key);
+            }
     }
 
     private static async Task<WindowsDecodedImage> DecodeAsync(string path)
     {
-        StorageFile file = await StorageFile.GetFileFromPathAsync(path);
-        using IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.Read);
+        // Keep the WinRT decoder's lifetime independent of the editable source file.
+        byte[] encoded = await File.ReadAllBytesAsync(path);
+        using var stream = new InMemoryRandomAccessStream();
+        await stream.WriteAsync(encoded.AsBuffer());
+        stream.Seek(0);
         BitmapDecoder decoder = await BitmapDecoder.CreateAsync(stream);
         using SoftwareBitmap bitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8,

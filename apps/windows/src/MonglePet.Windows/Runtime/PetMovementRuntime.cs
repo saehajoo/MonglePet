@@ -742,31 +742,7 @@ internal sealed class PetMovementRuntime : IDisposable
                 area.Identifier,
                 new MovementRect(area.Left, area.Top, area.Width, area.Height)))
             .ToArray();
-        if (_boundary.Mode == MovementBoundaryMode.AllDisplays ||
-            string.IsNullOrWhiteSpace(_boundary.ScreenIdentifier))
-        {
-            return CacheResolvedScreens(workAreas, available);
-        }
-
-        MovementScreen? selected = available.FirstOrDefault(screen => string.Equals(
-            screen.Identifier,
-            _boundary.ScreenIdentifier,
-            StringComparison.OrdinalIgnoreCase));
-        if (selected is null)
-        {
-            return CacheResolvedScreens(workAreas, available);
-        }
-        if (_boundary.Mode != MovementBoundaryMode.CustomArea ||
-            _boundary.NormalizedRect is not { IsValid: true } normalized)
-        {
-            return CacheResolvedScreens(workAreas, [selected]);
-        }
-        MovementRect frame = selected.WorkArea;
-        return CacheResolvedScreens(workAreas, [new MovementScreen(selected.Identifier, new MovementRect(
-            frame.X + (frame.Width * normalized.X),
-            frame.Y + (frame.Height * normalized.Y),
-            frame.Width * normalized.Width,
-            frame.Height * normalized.Height))]);
+        return CacheResolvedScreens(workAreas, MovementBoundaryResolver.Resolve(_boundary, available));
     }
 
     private IReadOnlyList<MovementScreen> CacheResolvedScreens(

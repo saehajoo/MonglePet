@@ -33,6 +33,8 @@ internal sealed class PetFrameCompositionPlayer : IDisposable
     private bool _alphaMaskObservationEnabled;
     private long _playbackStartedAtTimestamp;
     private TimeSpan _playbackOffset;
+    private PetPackageFrame? _displayedFrame;
+    private string? _displayedAtlas;
 
     public PetFrameCompositionPlayer(
         Compositor compositor,
@@ -85,7 +87,7 @@ internal sealed class PetFrameCompositionPlayer : IDisposable
     public bool ContainsVisibleContent(double pointX, double pointY)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        PetPackageFrame frame = _state.CurrentFrame;
+        if (_displayedFrame is not { } frame || _displayedAtlas is null) return false;
         MovementPoint? normalized = PetFrameAlphaMask.NormalizedContentPoint(
             pointX,
             pointY,
@@ -94,7 +96,7 @@ internal sealed class PetFrameCompositionPlayer : IDisposable
             frame.Width,
             frame.Height);
         if (normalized is not { } point ||
-            !_alphaMaskLoader.TryGet(_motion.Atlas, frame, out PetFrameAlphaMask? mask) ||
+            !_alphaMaskLoader.TryGet(_displayedAtlas, frame, out PetFrameAlphaMask? mask) ||
             mask is null)
         {
             return false;
@@ -105,8 +107,12 @@ internal sealed class PetFrameCompositionPlayer : IDisposable
     public bool TryGetVisibleContentBounds(out MovementRect bounds)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        PetPackageFrame frame = _state.CurrentFrame;
-        if (!_alphaMaskLoader.TryGet(_motion.Atlas, frame, out PetFrameAlphaMask? mask) ||
+        if (_displayedFrame is not { } frame || _displayedAtlas is null)
+        {
+            bounds = default;
+            return false;
+        }
+        if (!_alphaMaskLoader.TryGet(_displayedAtlas, frame, out PetFrameAlphaMask? mask) ||
             mask?.VisibleBounds is not { } visible)
         {
             bounds = default;
@@ -124,7 +130,7 @@ internal sealed class PetFrameCompositionPlayer : IDisposable
     public MovementRect CurrentContentBounds()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        return CurrentContentBounds(_state.CurrentFrame);
+        return CurrentContentBounds(_displayedFrame ?? _state.CurrentFrame);
     }
 
     public void SetAlphaMaskObservationEnabled(bool enabled)
@@ -395,6 +401,8 @@ internal sealed class PetFrameCompositionPlayer : IDisposable
     private void ApplyCurrentFrame()
     {
         PetPackageFrame frame = _state.CurrentFrame;
+        _displayedFrame = frame;
+        _displayedAtlas = _motion.Atlas;
         PetFrameViewport viewport = PetFrameViewportGeometry.AspectFit(
             _visual.Size.X,
             _visual.Size.Y,

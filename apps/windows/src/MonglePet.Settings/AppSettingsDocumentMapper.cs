@@ -78,7 +78,7 @@ internal static class AppSettingsDocumentMapper
             Invalid("selectedPetInstanceID", issues);
         }
         return new AppSettingsDocumentMappingResult(
-            new AppSettings(instances, profiles, selectedId),
+            new AppSettings(instances, profiles, selectedId) { GlobalMovementBoundary = ReadGlobalBoundary(document["globalMovementBoundary"], issues) },
             issues);
     }
 
@@ -87,6 +87,11 @@ internal static class AppSettingsDocumentMapper
         Validate(settings);
         JsonObject document = template?.DeepClone().AsObject() ?? new JsonObject();
         document["schemaVersion"] = AppSettingsStore.CurrentSchemaVersion;
+        document["globalMovementBoundary"] = new JsonObject
+        {
+            ["isEnabled"] = settings.GlobalMovementBoundary.IsEnabled,
+            ["boundary"] = WriteOverlay(OverlaySettings.Default with { MovementBoundary = settings.GlobalMovementBoundary.Boundary }, null)["movementBoundary"]!.DeepClone(),
+        };
         document["selectedPetInstanceID"] = settings.SelectedPetInstanceId.ToString("D");
         document.Remove("selectedPetInstallationID");
         document.Remove("lastUserPresentation");
@@ -187,6 +192,26 @@ internal static class AppSettingsDocumentMapper
                 $"{field}.pixelArtRendering",
                 issues),
             ReadMovementBoundary(value["movementBoundary"], $"{field}.movementBoundary", issues));
+    }
+
+    private static GlobalMovementBoundarySettings ReadGlobalBoundary(JsonNode? node, List<SettingsRecoveryIssue> issues)
+    {
+        const string field = "globalMovementBoundary";
+        if (node is not JsonObject value || value["isEnabled"] is not JsonValue enabledValue ||
+            !enabledValue.TryGetValue<bool>(out bool enabled) || value["boundary"] is not JsonObject boundaryObject ||
+            !TryString(boundaryObject["mode"], out _))
+        {
+            Invalid(field, issues);
+            return GlobalMovementBoundarySettings.Default;
+        }
+        int count = issues.Count;
+        MovementBoundarySettings boundary = ReadMovementBoundary(value["boundary"], field + ".boundary", issues);
+        if (issues.Count != count || !ValidBoundary(boundary))
+        {
+            Invalid(field, issues);
+            return GlobalMovementBoundarySettings.Default;
+        }
+        return new(enabled, boundary);
     }
 
     private static MovementBoundarySettings ReadMovementBoundary(
@@ -1623,6 +1648,8 @@ internal static class AppSettingsDocumentMapper
 
     private static void Validate(AppSettings settings)
     {
+        if (settings.GlobalMovementBoundary is null || !ValidBoundary(settings.GlobalMovementBoundary.Boundary))
+            throw new ArgumentException("Invalid global movement boundary.", nameof(settings));
         if (settings.ActivePetInstances.Count is < 1 or > AppSettingsLimits.MaximumActivePetInstances ||
             settings.BehaviorProfiles.Count is < 1 or > AppSettingsLimits.MaximumBehaviorProfiles)
         {

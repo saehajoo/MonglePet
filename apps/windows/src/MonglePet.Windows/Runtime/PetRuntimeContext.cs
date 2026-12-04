@@ -32,6 +32,7 @@ internal sealed class PetRuntimeContext : IDisposable
     private ActivitySnapshot? _activitySnapshot;
     private bool _isPaused;
     private bool _disposed;
+    public GlobalMovementBoundarySettings GlobalMovementBoundary { get; set; } = GlobalMovementBoundarySettings.Default;
 
     public PetRuntimeContext(
         ActivePetInstance instance,
@@ -138,7 +139,10 @@ internal sealed class PetRuntimeContext : IDisposable
             _behavior.Update(profile, instance.Presentation);
         }
         _speech.BehaviorSequenceDidChange(_behavior.SequenceId);
-        _movement.Update(profile, instance.Overlay, instance.Presentation, systemSuspended);
+        _movement.Update(profile, instance.Overlay with
+        {
+            MovementBoundary = GlobalMovementBoundary.Resolve(instance.Overlay),
+        }, instance.Presentation, systemSuspended);
         if (notifyStateChanged)
         {
             StateChanged?.Invoke(this, EventArgs.Empty);

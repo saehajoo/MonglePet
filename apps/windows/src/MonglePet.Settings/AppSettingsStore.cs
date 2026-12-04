@@ -5,7 +5,7 @@ namespace MonglePet.Settings;
 
 public sealed class AppSettingsStore
 {
-    public const int CurrentSchemaVersion = 16;
+    public const int CurrentSchemaVersion = 17;
     public const int MaximumFileSize = 5 * 1024 * 1024;
 
     private static readonly JsonSerializerOptions SerializerOptions = new()
@@ -140,7 +140,8 @@ public sealed class AppSettingsStore
                     document,
                     schema,
                     _legacyMotionCycleMillisecondsResolver,
-                    _settingsIdGenerator);
+                    _settingsIdGenerator,
+                    legacyWindowsTopOrigin: true);
                 AppSettingsDocumentMappingResult mapped =
                     AppSettingsDocumentMapper.FromDocument(migration.Document, _settingsIdGenerator);
                 var issues = new List<string>

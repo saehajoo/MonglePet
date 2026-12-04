@@ -5,6 +5,21 @@ namespace MonglePet.Core.Tests;
 public sealed class PetFrameAlphaMaskTests
 {
     [Fact]
+    public void AsymmetricTopOriginRgbaMatchesDisplayedFrameAndRejectsTransparentMargins()
+    {
+        // Top-right is opaque, bottom-right and the left column are transparent.
+        var rgba = new byte[3 * 4 * 4];
+        rgba[(0 * 3 + 2) * 4 + 3] = 1;
+        rgba[(1 * 3 + 1) * 4 + 3] = 255;
+        var mask = PetFrameAlphaMask.FromRgba8(3,4,rgba);
+        var top = PetFrameAlphaMask.NormalizedContentPoint(125,25,180,200,3,4)!.Value;
+        var bottom = PetFrameAlphaMask.NormalizedContentPoint(125,175,180,200,3,4)!.Value;
+        Assert.True(mask.ContainsVisiblePixel(top.X,top.Y));
+        Assert.False(mask.ContainsVisiblePixel(bottom.X,bottom.Y));
+        Assert.Null(PetFrameAlphaMask.NormalizedContentPoint(5,25,180,200,3,4));
+        Assert.Equal(new MovementRect(1d/3,0,2d/3,.5),mask.VisibleBounds);
+    }
+    [Fact]
     public void VisibleBoundsExcludeTransparentPaddingAndAreCachedGeometry()
     {
         var mask = new PetFrameAlphaMask(4, 3,

@@ -423,6 +423,7 @@ public sealed record AppSettings(
     IReadOnlyList<BehaviorProfile> BehaviorProfiles,
     Guid SelectedPetInstanceId)
 {
+    public GlobalMovementBoundarySettings GlobalMovementBoundary { get; init; } = GlobalMovementBoundarySettings.Default;
     public static AppSettings Default => CreateDefault();
 
     public ActivePetInstance? SelectedPetInstance =>

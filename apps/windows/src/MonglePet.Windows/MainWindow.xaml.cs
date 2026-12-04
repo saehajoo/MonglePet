@@ -38,6 +38,13 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
+        if (Application.Current is App { IsQaMode: true })
+        {
+            Title = "MonglePet · 격리 QA";
+            AppTitleBar.Title = Title;
+            QaBanner.Visibility = Visibility.Visible;
+        }
+
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.Resize(new global::Windows.Graphics.SizeInt32(1040, 760));
@@ -48,6 +55,7 @@ public sealed partial class MainWindow : Window
             "AppIcon.ico");
         ApplyWindowIcons();
         AppWindow.Closing += AppWindow_Closing;
+        AppWindow.Changed += (_, _) => UpdatePreviewVisibility();
 
         // Navigate the root frame to the main page on startup.
         RootFrame.Loaded += RootFrame_Loaded;
@@ -65,6 +73,9 @@ public sealed partial class MainWindow : Window
 
         ContentReady += action;
     }
+
+    internal Task RunMovementSmokeAsync(string root) => RootFrame.Content is MainPage page
+        ? page.RunMovementSmokeAsync(this, root) : Task.CompletedTask;
 
     internal void ApplyWindowIcons()
     {
@@ -123,6 +134,19 @@ public sealed partial class MainWindow : Window
         _ = ShowWindow(windowHandle, 9); // SW_RESTORE
         _ = BringWindowToTop(windowHandle);
         _ = SetForegroundWindow(windowHandle);
+        UpdatePreviewVisibility();
+    }
+
+    private void UpdatePreviewVisibility()
+    {
+        bool visible = AppWindow.IsVisible &&
+            AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
+        PetCompositionPreview.SetHostVisible(visible);
+        if (!visible)
+        {
+            Overlay.MovementBoundaryPreview.Cancel();
+            if (RootFrame.Content is MainPage page) page.DiscardMovementDrafts();
+        }
     }
 
     internal void OpenRemotePetImport(string? canonicalUrl, string? errorMessage)
@@ -141,6 +165,8 @@ public sealed partial class MainWindow : Window
         // HWND directly while keeping the Window alive for tray activation.
         nint windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         _ = ShowWindow(windowHandle, 0); // SW_HIDE
+        PetCompositionPreview.SetHostVisible(false);
+        Overlay.MovementBoundaryPreview.Cancel();
     }
 
     private nint LoadIcon(nint current, int width, int height) =>
@@ -236,6 +262,14 @@ public sealed partial class MainWindow : Window
             ApplyMinimumTrackSize(window, lParam);
         }
 
+        // Monitor/work-area changes refresh the explanation without replacing an unsaved draft.
+        if (message is 0x007E or 0x001A && SubclassedWindows.TryGetValue(window, out MainWindow? owner))
+        {
+            owner.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (owner.RootFrame.Content is MainPage page) page.RefreshBoundaryMonitors();
+            });
+        }
         return DefSubclassProc(window, message, wParam, lParam);
     }
 

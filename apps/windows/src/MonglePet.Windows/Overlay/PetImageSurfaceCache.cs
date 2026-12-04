@@ -49,6 +49,23 @@ internal static class PetImageSurfaceCache
     private static readonly Dictionary<string, Entry> Entries =
         new(StringComparer.OrdinalIgnoreCase);
     private static long _accessGeneration;
+    public static long Generation { get; private set; }
+
+    public static void InvalidateDirectory(string directory)
+    {
+        WindowsDecodedImageCache.InvalidateDirectory(directory);
+        string root = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        lock (CacheLock)
+        {
+            Generation++;
+            foreach (string key in Entries.Keys.Where(key => key.StartsWith(root, StringComparison.OrdinalIgnoreCase)).ToArray())
+            {
+                Entry entry = Entries[key];
+                Entries.Remove(key);
+                if (entry.ReferenceCount == 0) entry.Dispose();
+            }
+        }
+    }
 
     public static PetImageSurfaceLease Acquire(string path)
     {
@@ -73,6 +90,11 @@ internal static class PetImageSurfaceCache
         {
             entry.ReferenceCount--;
             entry.LastAccessGeneration = ++_accessGeneration;
+            if (entry.ReferenceCount == 0 && (!Entries.TryGetValue(key, out Entry? cached) || !ReferenceEquals(cached, entry)))
+            {
+                entry.Dispose();
+                return;
+            }
             if (entry.ReferenceCount == 0 &&
                 entry.Status is not null and not LoadedImageSourceLoadStatus.Success &&
                 Entries.TryGetValue(key, out Entry? current) &&

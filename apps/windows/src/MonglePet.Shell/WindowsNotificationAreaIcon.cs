@@ -56,7 +56,9 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
     private static readonly nint HwndTopmost = new(-1);
     private static readonly nint HwndNotTopmost = new(-2);
 
-    private static readonly Guid IconGuid = new("8A85532B-8E32-4EAF-A968-51B569941277");
+    private static readonly Guid DefaultIconGuid = new("8A85532B-8E32-4EAF-A968-51B569941277");
+    private readonly Guid _iconGuid;
+    private readonly bool _isIsolated;
     private static readonly ConcurrentDictionary<nint, WindowsNotificationAreaIcon> Instances = new();
     private static readonly WindowProcedure SharedWindowProcedure = WindowProc;
 
@@ -75,7 +77,8 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
         NotificationAreaState state,
         string iconPath,
         Action<NotificationAreaMenuItem> onCommand,
-        Action<Uri>? onProtocolActivation = null)
+        Action<Uri>? onProtocolActivation = null,
+        string? isolationKey = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentException.ThrowIfNullOrWhiteSpace(iconPath);
@@ -86,10 +89,13 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
         }
 
         _state = state;
+        _isIsolated = isolationKey is not null;
+        _iconGuid = isolationKey is null ? DefaultIconGuid : new Guid(
+            System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(isolationKey)).AsSpan(0, 16));
         _onCommand = onCommand;
         _onProtocolActivation = onProtocolActivation;
         _taskbarCreatedMessage = RegisterWindowMessage("TaskbarCreated");
-        _quitMessage = RegisterWindowMessage(QuitMessageName);
+        _quitMessage = RegisterWindowMessage(_isIsolated ? QuitMessageName + ".QA" : QuitMessageName);
         _window = CreateMessageWindow();
         Instances[_window] = this;
 
@@ -202,7 +208,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
         Tip = Tooltip,
         Info = string.Empty,
         InfoTitle = string.Empty,
-        IconGuid = IconGuid,
+        IconGuid = _iconGuid,
     };
 
     private string Tooltip
@@ -217,6 +223,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
                 : _state.Pets.Count > 1
                     ? $"MonglePet · {name} 외 {_state.Pets.Count - 1}마리"
                     : $"MonglePet · {name}";
+            if (_isIsolated) value = "격리 QA · " + value;
             return value.Length > 127 ? value[..127] : value;
         }
     }
@@ -240,7 +247,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
         nint window = CreateWindowEx(
             0,
             WindowClassName,
-            WindowsPackageIdentity.IsCurrentProcessPackaged()
+            _isIsolated ? "MonglePet Notification Area · QA" : WindowsPackageIdentity.IsCurrentProcessPackaged()
                 ? PackagedWindowName
                 : UnpackagedWindowName,
             WsPopup,

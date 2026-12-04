@@ -121,6 +121,7 @@ internal sealed class PetInstanceManager : IDisposable
                 }
             }
 
+            existing.GlobalMovementBoundary = settings.GlobalMovementBoundary;
             existing.Apply(
                 runtimeInstance,
                 profile,
@@ -216,6 +217,11 @@ internal sealed class PetInstanceManager : IDisposable
     public void InvalidateInstance(Guid instanceId)
     {
         ThrowIfDisposed();
+        if (_contexts.TryGetValue(instanceId, out PetRuntimeContext? context))
+        {
+            Overlay.PetImageSurfaceCache.InvalidateDirectory(context.Package.PackageRootPath);
+            Overlay.PetFrameAlphaMaskLoader.InvalidateDirectory(context.Package.PackageRootPath);
+        }
         RemoveContext(instanceId);
     }
 

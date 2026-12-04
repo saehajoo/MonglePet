@@ -7,6 +7,7 @@ using MonglePet.PetLibrary;
 using MonglePet.Settings;
 using MonglePet.Shell;
 using MonglePet.Windows.Runtime;
+using MonglePet.Windows.Overlay;
 
 namespace MonglePet.Windows;
 
@@ -19,6 +20,8 @@ public partial class App : Application
     private const string DevelopmentPackageFamilyName =
         "4B7E245F-A59A-4E0F-84D7-52B511356256_1z32rh13vfry6";
     private const string MainAppInstanceKey = "MonglePet.Main";
+    private readonly string? _qaDataRoot = ReadQaDataRoot();
+    internal bool IsQaMode => _qaDataRoot is not null;
     private Window? _window;
     private AppInstance? _appInstance;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcherQueue;
@@ -37,9 +40,19 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        if (_qaDataRoot is not null)
+            UnhandledException += (_, e) =>
+            {
+                Directory.CreateDirectory(_qaDataRoot);
+                File.AppendAllText(Path.Combine(_qaDataRoot, "qa-unhandled.log"), e.Exception + Environment.NewLine);
+            };
         IsPackaged = WindowsPackageIdentity.IsCurrentProcessPackaged();
         string appLocalDataRoot;
-        if (IsPackaged)
+        if (_qaDataRoot is not null)
+        {
+            appLocalDataRoot = _qaDataRoot;
+        }
+        else if (IsPackaged)
         {
             appLocalDataRoot =
                 global::Windows.Storage.ApplicationData.Current.LocalFolder.Path;
@@ -75,6 +88,16 @@ public partial class App : Application
     }
 
     public PetLibraryStore PetLibrary { get; }
+
+    private static string? ReadQaDataRoot()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        int index = Array.IndexOf(args, "--qa-data-root");
+        if (index < 0) return null;
+        if (index + 1 >= args.Length || !Path.IsPathFullyQualified(args[index + 1]))
+            throw new ArgumentException("--qa-data-root requires an absolute isolated data directory.");
+        return Path.GetFullPath(args[index + 1]);
+    }
 
     public bool IsPackaged { get; }
 
@@ -154,7 +177,8 @@ public partial class App : Application
         string[] commandLineArguments = Environment.GetCommandLineArgs().Skip(1).ToArray();
         AppActivationArguments activationArguments =
             AppInstance.GetCurrent().GetActivatedEventArgs();
-        AppInstance primaryInstance = AppInstance.FindOrRegisterForKey(MainAppInstanceKey);
+        AppInstance primaryInstance = AppInstance.FindOrRegisterForKey(_qaDataRoot is null ? MainAppInstanceKey :
+            MainAppInstanceKey + ".QA." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(_qaDataRoot))));
         if (!primaryInstance.IsCurrent)
         {
             if (activationArguments.Kind != ExtendedActivationKind.Protocol &&
@@ -247,6 +271,20 @@ public partial class App : Application
         {
             HandleActivation(pending, []);
         }
+        if (_qaDataRoot is not null && commandLineArguments.Contains("--qa-movement-smoke"))
+            _ = mainWindow.RunMovementSmokeAsync(_qaDataRoot);
+    }
+
+    internal IReadOnlyList<PetRuntimeContext> QaContexts => _qaDataRoot is not null
+        ? _instanceManager?.Contexts ?? [] : throw new InvalidOperationException("Requires isolated QA data.");
+
+    internal void RestoreQaSettings(AppSettings settings)
+    {
+        if (_qaDataRoot is null) throw new InvalidOperationException("Requires isolated QA data.");
+        CurrentSettings = settings;
+        SynchronizePetInstances();
+        SettingsStateChanged?.Invoke(this, EventArgs.Empty);
+        _settingsPersistence.SaveLatest();
     }
 
     private void HandleActivation(
@@ -727,6 +765,15 @@ public partial class App : Application
         _settingsPersistence.SaveLatest();
     }
 
+    public void SaveGlobalMovementBoundary(GlobalMovementBoundarySettings boundary)
+    {
+        EnsureSettingsWritingEnabled();
+        CurrentSettings = CurrentSettings with { GlobalMovementBoundary = boundary };
+        SynchronizePetInstances();
+        SettingsStateChanged?.Invoke(this, EventArgs.Empty);
+        _settingsPersistence.SaveLatest();
+    }
+
     public bool RetryCurrentSettingsSave()
     {
         if (!SettingsStore.IsWritingEnabled)
@@ -809,7 +856,10 @@ public partial class App : Application
         {
             try
             {
+                string removedRoot = PetLibrary.GetInstallation(installationId).RootPath;
                 PetLibrary.RemoveInstallation(installationId);
+                PetImageSurfaceCache.InvalidateDirectory(removedRoot);
+                PetFrameAlphaMaskLoader.InvalidateDirectory(removedRoot);
             }
             catch (Exception removalException)
             {
@@ -1203,7 +1253,8 @@ public partial class App : Application
                 NotificationAreaState,
                 Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"),
                 HandleNotificationAreaCommand,
-                HandleProtocolUri);
+                IsQaMode ? null : HandleProtocolUri,
+                isolationKey: _qaDataRoot);
             _notificationArea.ErrorOccurred += NotificationArea_ErrorOccurred;
         }
         catch (Exception exception)

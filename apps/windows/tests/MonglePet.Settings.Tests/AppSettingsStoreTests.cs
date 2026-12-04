@@ -40,7 +40,7 @@ public sealed class AppSettingsStoreTests
             "schema-v16-dwell-modes.expected.json")))!;
 
         JsonObject migrated = AppSettingsMigrator.Migrate(
-            source, 15, legacyMotionCycleMillisecondsResolver: null).Document;
+            source, 15, legacyMotionCycleMillisecondsResolver: null, targetSchema: 16).Document;
 
         Assert.True(JsonNode.DeepEquals(expected, migrated));
     }
@@ -70,7 +70,7 @@ public sealed class AppSettingsStoreTests
         Assert.Equal(AppSettingsLoadSource.Defaults, initial.Source);
         Assert.Null(initial.SelectedPetInstallationId);
         Assert.Equal(selectedId, reloaded.SelectedPetInstallationId);
-        Assert.Equal(16, document["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(17, document["schemaVersion"]!.GetValue<int>());
         Assert.Equal("awake", document["activePetInstances"]?[0]?["presentation"]!.GetValue<string>());
         Assert.NotNull(document["activePetInstances"]?[0]?["overlay"]?["movementBoundary"]);
         Assert.NotNull(document["behaviorProfiles"]?[0]?["movement"]);
@@ -278,7 +278,7 @@ public sealed class AppSettingsStoreTests
         BehaviorProfile profile = Assert.IsType<BehaviorProfile>(loaded.Settings!.SelectedBehaviorProfile);
 
         Assert.Equal(AppSettingsLoadSource.Migrated, loaded.Source);
-        Assert.Equal(16, ReadDocument(workspace.SettingsPath)["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(17, ReadDocument(workspace.SettingsPath)["schemaVersion"]!.GetValue<int>());
         Assert.Equal(FreeRoamingDwellMode.Random, profile.Movement.FreeRoaming.DwellMode);
         Assert.Equal(StationaryBehaviorMode.Random, profile.StationaryBehaviorMode);
         Assert.Equal(["__monglepet_default_behavior__", "walk"], profile.RandomSequences);
@@ -566,7 +566,7 @@ public sealed class AppSettingsStoreTests
     {
         using var workspace = new TemporaryDirectory();
         byte[] original = Encoding.UTF8.GetBytes(
-            "{\"schemaVersion\":17,\"futureValue\":true}");
+            "{\"schemaVersion\":18,\"futureValue\":true}");
         File.WriteAllBytes(workspace.SettingsPath, original);
         var store = workspace.CreateStore();
 
@@ -575,7 +575,7 @@ public sealed class AppSettingsStoreTests
             () => store.SaveSelectedPetInstallationId(Guid.NewGuid()));
 
         Assert.Equal(AppSettingsLoadSource.NewerSchema, loaded.Source);
-        Assert.Equal(17, loaded.PreservedSchemaVersion);
+        Assert.Equal(18, loaded.PreservedSchemaVersion);
         Assert.False(loaded.IsWritingEnabled);
         Assert.Equal(AppSettingsError.WritingDisabled, exception.Error);
         Assert.Equal(original, File.ReadAllBytes(workspace.SettingsPath));
@@ -603,7 +603,7 @@ public sealed class AppSettingsStoreTests
         Assert.Equal(AppSettingsLoadSource.Migrated, loaded.Source);
         Assert.Equal(1, loaded.MigratedFromSchemaVersion);
         Assert.True(loaded.IsWritingEnabled);
-        Assert.Equal(16, migrated["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(17, migrated["schemaVersion"]!.GetValue<int>());
         Assert.Equal("installed", profile["petKey"]?["type"]?.GetValue<string>());
         Assert.Equal(3, steps[0]?["repeatCount"]?.GetValue<int>());
         Assert.Equal(2, steps[1]?["repeatCount"]?.GetValue<int>());
@@ -670,7 +670,7 @@ public sealed class AppSettingsStoreTests
         Assert.Equal(AppSettingsLoadSource.Migrated, loaded.Source);
         Assert.Equal(schema, loaded.MigratedFromSchemaVersion);
         Assert.True(loaded.IsWritingEnabled);
-        Assert.Equal(16, migrated["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(17, migrated["schemaVersion"]!.GetValue<int>());
         Assert.Equal("preserve", overlay["qaMarker"]!.GetValue<string>());
         Assert.Equal(schema >= 3 ? 240 : 160, movement["freeRoaming"]?["speed"]!.GetValue<double>());
         string? roamingBehaviorId = movement["freeRoaming"]?["behavior"]?["fallbackBehaviorID"]?.GetValue<string?>();

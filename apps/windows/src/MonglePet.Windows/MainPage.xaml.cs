@@ -31,7 +31,6 @@ public sealed partial class MainPage : Page
     private readonly ObservableCollection<BehaviorSequenceItem> _behaviorSequences = [];
     private readonly ObservableCollection<MotionOptionItem> _motionOptions = [];
     private readonly ObservableCollection<MotionOptionItem> _movementMotionOptions = [];
-    private readonly ObservableCollection<MonitorOptionItem> _movementScreens = [];
     private readonly ObservableCollection<BehaviorStepEditorItem> _behaviorSteps = [];
     private readonly ObservableCollection<AutomaticRuleEditorItem> _automaticRules = [];
     private readonly ObservableCollection<RulePriorityKindItem> _rulePriorityKinds = [];
@@ -67,13 +66,6 @@ public sealed partial class MainPage : Page
     private DispatcherQueueTimer? _displaySaveTimer;
     private DispatcherQueueTimer? _movementSaveTimer;
     private DispatcherQueueTimer? _speechSaveTimer;
-    private DispatcherQueueTimer? _petAnimationPreviewTimer;
-    private long _petPreviewGeneration;
-    private long _petAnimationPreviewGeneration;
-    private int _petAnimationPreviewFrameIndex;
-    private LoadedPetPackage? _petAnimationPreviewPackage;
-    private PetPackageMotion? _petAnimationPreviewMotion;
-    private readonly WindowsDecodedImageCache _petAnimationPreviewImageCache = new();
 
     public MainPage()
     {
@@ -95,7 +87,14 @@ public sealed partial class MainPage : Page
         RuleTargetSequenceComboBox.ItemsSource = _behaviorSequences;
         IdleRuleTargetSequenceComboBox.ItemsSource = _behaviorSequences;
         PettingMotionComboBox.ItemsSource = _movementMotionOptions;
-        MovementScreenComboBox.ItemsSource = _movementScreens;
+        IndividualBoundaryEditor.Applied += boundary =>
+        {
+            if (Application.Current is App app) app.SaveOverlaySettings(app.CurrentSettings.Overlay with { MovementBoundary = boundary });
+        };
+        GlobalBoundaryEditor.Applied += boundary =>
+        {
+            if (Application.Current is App app) app.SaveGlobalMovementBoundary(app.CurrentSettings.GlobalMovementBoundary with { Boundary = boundary });
+        };
         BehaviorStepsList.ItemsSource = _behaviorSteps;
         AutomaticRulesList.ItemsSource = _automaticRules;
         RulePriorityOrderList.ItemsSource = _rulePriorityKinds;
@@ -108,7 +107,6 @@ public sealed partial class MainPage : Page
             _displaySaveTimer ??= CreateDisplaySaveTimer();
             _movementSaveTimer ??= CreateMovementSaveTimer();
             _speechSaveTimer ??= CreateSpeechSaveTimer();
-            _petAnimationPreviewTimer ??= CreatePetAnimationPreviewTimer();
             if (Application.Current is App app)
             {
                 app.InitializationCompleted += App_InitializationCompleted;
@@ -129,10 +127,13 @@ public sealed partial class MainPage : Page
         {
             PrepareForShutdown();
         };
+        ActualThemeChanged += (_, _) => RefreshMovementSelectionCards();
     }
 
     internal void PrepareForShutdown()
     {
+        DiscardMovementDrafts();
+        PetCompositionPreview.SetHostVisible(false);
         if (_isPreparedForShutdown)
         {
             return;
@@ -149,7 +150,6 @@ public sealed partial class MainPage : Page
         _displaySaveTimer?.Stop();
         _movementSaveTimer?.Stop();
         _speechSaveTimer?.Stop();
-        _petAnimationPreviewTimer?.Stop();
         if (Application.Current is App app)
         {
             app.InitializationCompleted -= App_InitializationCompleted;
@@ -160,6 +160,12 @@ public sealed partial class MainPage : Page
         _petExportProgressDelayCancellation?.Cancel();
         _petExportProgressDelayCancellation?.Dispose();
         _petExportProgressDelayCancellation = null;
+    }
+
+    internal void DiscardMovementDrafts()
+    {
+        IndividualBoundaryEditor.DiscardDraft();
+        GlobalBoundaryEditor.DiscardDraft();
     }
 
     internal void OpenRemotePetImport(string? canonicalUrl, string? errorMessage)
@@ -229,7 +235,13 @@ public sealed partial class MainPage : Page
             return;
         }
 
+        if (_currentSettingsSection != section)
+        {
+            IndividualBoundaryEditor.DiscardDraft();
+            GlobalBoundaryEditor.DiscardDraft();
+        }
         _currentSettingsSection = section;
+        DispatcherQueue.TryEnqueue(PetCompositionPreview.RefreshResources);
 
         bool isActivePets = section == "activePets";
         bool isPet = section == "pet";
@@ -363,6 +375,7 @@ public sealed partial class MainPage : Page
 
     private async void LoginLaunchToggle_Toggled(object sender, RoutedEventArgs e)
     {
+        if (Application.Current is App { IsQaMode: true }) return;
         if (!_isLoaded || _isRefreshingLoginLaunch)
         {
             return;
@@ -389,6 +402,13 @@ public sealed partial class MainPage : Page
 
     private async Task RefreshLoginLaunchAsync()
     {
+        if (Application.Current is App { IsQaMode: true })
+        {
+            LoginLaunchToggle.IsEnabled = false;
+            OpenStartupAppsSettingsButton.Visibility = Visibility.Collapsed;
+            LoginLaunchStatusText.Text = "격리 QA에서는 기존 설치 앱의 자동 실행 설정을 변경하지 않습니다.";
+            return;
+        }
         ApplyLoginLaunchStatus(await _loginLaunchService.GetStatusAsync());
     }
 
@@ -2090,6 +2110,8 @@ public sealed partial class MainPage : Page
                 : "펫 깨우기";
         bool canEdit = app.SettingsStore.IsWritingEnabled;
         VisibilityButton.IsEnabled = canEdit;
+        DisplayTargetPetText.Text = "설정 대상 · " + (app.ActivePetSnapshots.FirstOrDefault(p =>
+            p.InstanceId == app.CurrentSettings.SelectedPetInstanceId)?.DisplayName ?? app.ActivePackage?.Manifest.DisplayName ?? "선택한 펫");
         ClickThroughToggle.IsEnabled = canEdit;
         OverlayWidthSlider.IsEnabled = canEdit;
         OverlayScalePercentNumberBox.IsEnabled = canEdit;
@@ -2295,25 +2317,14 @@ public sealed partial class MainPage : Page
                 instance.PetKey is not PetBehaviorKey.BuiltIn,
                 orderedInstances.Count > 1 &&
                     (instance.PetKey is not PetBehaviorKey.BuiltIn || builtInInstanceCount > 1));
-            if (item.NeedsPreview(instance.PetKey))
-            {
-                string? previewPath = null;
-                try
-                {
-                    previewPath = app.PetPackage(instance.InstanceId, instance.PetKey).PreviewFilePath;
-                }
-                catch
-                {
-                    // Keep the neutral pet placeholder when the package is unavailable.
-                }
-                if (item.BeginPreviewLoad(instance.PetKey, previewPath, out long previewGeneration))
-                {
-                    _ = LoadActivePetPreviewAsync(item, previewPath, previewGeneration);
-                }
-            }
+            try { item.Package = app.PetPackage(instance.InstanceId, instance.PetKey); }
+            catch { item.Package = null; }
+            item.CanEdit = app.SettingsStore.IsWritingEnabled;
+
         }
         ActivePetsList.SelectedItem = _activePets.FirstOrDefault(value =>
             value.InstanceId == app.CurrentSettings.SelectedPetInstanceId);
+        MyPetsCountText.Text = $"내 펫 · {_activePets.Count}마리";
         int pausedCount = _activePets.Count(value => value.IsPaused);
         bool resumesAll = orderedInstances.Count > 0 &&
             pausedCount == orderedInstances.Count;
@@ -2327,36 +2338,6 @@ public sealed partial class MainPage : Page
         finally
         {
             _isRefreshingActivePetsSelection = false;
-        }
-    }
-
-    private async Task LoadActivePetPreviewAsync(
-        ActivePetItem item,
-        string? previewPath,
-        long generation)
-    {
-        if (string.IsNullOrWhiteSpace(previewPath))
-        {
-            item.CompletePreviewLoad(generation, null);
-            return;
-        }
-
-        BitmapImage? bitmap = null;
-        try
-        {
-            StorageFile file = await StorageFile.GetFileFromPathAsync(previewPath);
-            using var stream = await file.OpenReadAsync();
-            bitmap = new BitmapImage { DecodePixelWidth = 168 };
-            await bitmap.SetSourceAsync(stream);
-        }
-        catch
-        {
-            // Keep the neutral pet placeholder for a missing or invalid preview.
-        }
-
-        if (_isLoaded)
-        {
-            item.CompletePreviewLoad(generation, bitmap);
         }
     }
 
@@ -2454,6 +2435,9 @@ public sealed partial class MainPage : Page
         }
     }
 
+    private MenuFlyout? _activePetActions;
+    private ContentDialog? _activePetRenameDialog;
+
     private void ActivePetMoreButton_Click(object sender, RoutedEventArgs e)
     {
         if (Application.Current is not App app || sender is not Button { Tag: Guid instanceId } button)
@@ -2467,24 +2451,57 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        var pauseItem = new MenuFlyoutItem
-        {
-            Text = item.IsPaused ? "이 펫 재개" : "이 펫 일시정지",
-            Icon = new SymbolIcon(item.IsPaused ? Symbol.Play : Symbol.Pause),
-        };
-        pauseItem.Click += (_, _) => app.TogglePetPaused(instanceId);
-        var deleteItem = new MenuFlyoutItem
-        {
-            Text = "이 펫 완전히 삭제",
-            Icon = new SymbolIcon(Symbol.Delete),
-        };
-        deleteItem.Click += async (_, _) => await RemoveActivePetAsync(instanceId);
-
+        _activePetActions?.Hide();
         var flyout = new MenuFlyout();
-        flyout.Items.Add(pauseItem);
+        MenuFlyoutItem Action(string text, Symbol icon, Action action, bool enabled = true)
+        {
+            var entry = new MenuFlyoutItem { Text = text, Icon = new SymbolIcon(icon), IsEnabled = enabled };
+            entry.Click += (_, _) => action();
+            return entry;
+        }
+        bool canEdit = app.SettingsStore.IsWritingEnabled;
+        flyout.Items.Add(Action("구분 이름 변경", Symbol.Edit, async () => await RenameActivePetAsync(instanceId), canEdit));
+        flyout.Items.Add(Action(item.IsPaused ? "이 펫 계속하기" : "이 펫 일시정지", item.IsPaused ? Symbol.Play : Symbol.Pause,
+            () => app.TogglePetPaused(instanceId)));
         flyout.Items.Add(new MenuFlyoutSeparator());
-        flyout.Items.Add(deleteItem);
+        flyout.Items.Add(Action("펫 사본 만들기", Symbol.Copy, () => DuplicateActivePetButton_Click(button, e), canEdit));
+        if (item.ExportVisibility == Visibility.Visible)
+            flyout.Items.Add(Action("패키지로 내보내기", Symbol.Upload, () => ExportActivePetButton_Click(button, e), canEdit));
+        var order = new MenuFlyoutSubItem { Text = "표시 순서", Icon = new SymbolIcon(Symbol.Sort) };
+        order.Items.Add(Action("한 단계 앞으로", Symbol.Up, () => MoveActivePet(button, -1), canEdit && item.CanMoveUp));
+        order.Items.Add(Action("한 단계 뒤로", Symbol.Download, () => MoveActivePet(button, 1), canEdit && item.CanMoveDown));
+        flyout.Items.Add(order);
+        flyout.Items.Add(new MenuFlyoutSeparator());
+        var delete = Action("이 펫 완전히 삭제", Symbol.Delete, async () => await RemoveActivePetAsync(instanceId), canEdit && item.CanRemove);
+        delete.Foreground = (Brush)Application.Current.Resources["MongleDangerForegroundBrush"];
+        flyout.Items.Add(delete);
+        _activePetActions = flyout;
+        flyout.Closed += (_, _) => { if (ReferenceEquals(_activePetActions, flyout)) _activePetActions = null; };
         flyout.ShowAt(button);
+    }
+
+    private async Task RenameActivePetAsync(Guid instanceId)
+    {
+        if (Application.Current is not App app || !app.SettingsStore.IsWritingEnabled) return;
+        ActivePetInstance? instance = app.CurrentSettings.ActivePetInstances.FirstOrDefault(p => p.InstanceId == instanceId);
+        if (instance is null || _activePetRenameDialog is not null) return;
+        var input = new TextBox { Header = "구분 이름", Text = instance.Nickname ?? "", PlaceholderText = "비워 두면 원래 이름 사용" };
+        AutomationProperties.SetName(input, "펫 구분 이름");
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["MongleDangerForegroundBrush"] };
+        var content = new StackPanel { Spacing = 12, MinWidth = 300 };
+        content.Children.Add(new TextBlock { Text = "이 펫을 구분할 이름을 정합니다. 원본 펫 이름과 다른 펫의 이름은 바뀌지 않습니다.", TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(input);
+        content.Children.Add(error);
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "구분 이름 변경", Content = content,
+            PrimaryButtonText = "저장", CloseButtonText = "취소", DefaultButton = ContentDialogButton.Primary };
+        dialog.PrimaryButtonClick += (_, args) =>
+        {
+            try { app.RenamePetInstance(instanceId, input.Text); }
+            catch (Exception exception) { args.Cancel = true; error.Text = exception.Message; }
+        };
+        _activePetRenameDialog = dialog;
+        try { await dialog.ShowAsync(); }
+        finally { _activePetRenameDialog = null; }
     }
 
     private void WakeAllPetsButton_Click(object sender, RoutedEventArgs e) =>
@@ -2777,13 +2794,8 @@ public sealed partial class MainPage : Page
 
     private void RefreshCurrentPetSummary(LoadedPetPackage? package)
     {
-        long generation = ++_petPreviewGeneration;
-        _petAnimationPreviewGeneration++;
-        _petAnimationPreviewTimer?.Stop();
-        _petAnimationPreviewPackage = null;
-        _petAnimationPreviewMotion = null;
-        CurrentPetPreviewImage.Source = null;
-        SpeechPetPreviewImage.Source = null;
+        CurrentPetPreviewImage.Package = package;
+        SpeechPetPreviewImage.Package = package;
         CurrentPetPreviewPlaceholder.Visibility = Visibility.Visible;
         SpeechPetPreviewPlaceholder.Visibility = Visibility.Visible;
 
@@ -2804,114 +2816,15 @@ public sealed partial class MainPage : Page
             : manifest.Description;
         CurrentPetMotionText.Text =
             $"기본 애니메이션: {package.DefaultMotionId} · 전체 {manifest.Motions.Count}개";
-        _ = LoadCurrentPetPreviewAsync(package.PreviewFilePath, generation);
-    }
-
-    private async Task LoadCurrentPetPreviewAsync(string previewPath, long generation)
-    {
-        try
-        {
-            StorageFile file = await StorageFile.GetFileFromPathAsync(previewPath);
-            using var stream = await file.OpenReadAsync();
-            var bitmap = new BitmapImage();
-            await bitmap.SetSourceAsync(stream);
-            if (generation != _petPreviewGeneration || !_isLoaded)
-            {
-                return;
-            }
-            if (_petAnimationPreviewMotion is null)
-            {
-                CurrentPetPreviewImage.Source = bitmap;
-            }
-            SpeechPetPreviewImage.Source = bitmap;
-            CurrentPetPreviewPlaceholder.Visibility = Visibility.Collapsed;
-            SpeechPetPreviewPlaceholder.Visibility = Visibility.Collapsed;
-        }
-        catch
-        {
-            if (generation == _petPreviewGeneration)
-            {
-                CurrentPetPreviewPlaceholder.Visibility = Visibility.Visible;
-                SpeechPetPreviewPlaceholder.Visibility = Visibility.Visible;
-            }
-        }
+        CurrentPetPreviewPlaceholder.Visibility = Visibility.Collapsed;
+        SpeechPetPreviewPlaceholder.Visibility = Visibility.Collapsed;
     }
 
     private void StartPetAnimationPreview(LoadedPetPackage package, string motionId)
     {
-        PetPackageMotion? motion = package.Manifest.Motions.FirstOrDefault(value =>
-            string.Equals(value.Id, motionId, StringComparison.Ordinal));
-        if (motion is null || motion.Frames.Count == 0)
-        {
-            return;
-        }
-        _petAnimationPreviewGeneration++;
-        _petAnimationPreviewTimer?.Stop();
-        _petAnimationPreviewPackage = package;
-        _petAnimationPreviewMotion = motion;
-        _petAnimationPreviewFrameIndex = 0;
-        _ = ShowNextPetAnimationPreviewFrameAsync();
-    }
-
-    private async Task ShowNextPetAnimationPreviewFrameAsync()
-    {
-        if (!_isLoaded ||
-            _petAnimationPreviewPackage is not { } package ||
-            _petAnimationPreviewMotion is not { Frames.Count: > 0 } motion)
-        {
-            return;
-        }
-        long generation = _petAnimationPreviewGeneration;
-        int frameIndex = Math.Clamp(_petAnimationPreviewFrameIndex, 0, motion.Frames.Count - 1);
-        PetPackageFrame frame = motion.Frames[frameIndex];
-        LoadedPetAtlas atlas = package.Atlases[motion.Atlas];
-        try
-        {
-            WindowsDecodedImage decoded = await _petAnimationPreviewImageCache.GetAsync(
-                atlas.FilePath);
-            UserPetProcessedFrame processed = UserPetPixelProcessor.Process(
-                decoded.BgraPixels,
-                decoded.Width,
-                decoded.Height,
-                frame);
-            ImageSource source = await WindowsImagePreviewFactory.CreateTransparentAsync(
-                processed);
-            if (generation != _petAnimationPreviewGeneration ||
-                !ReferenceEquals(package, _petAnimationPreviewPackage) ||
-                !ReferenceEquals(motion, _petAnimationPreviewMotion) || !_isLoaded)
-            {
-                return;
-            }
-            CurrentPetPreviewImage.Source = source;
-            CurrentPetPreviewPlaceholder.Visibility = Visibility.Collapsed;
-
-            bool hasNext = frameIndex + 1 < motion.Frames.Count;
-            if (hasNext)
-            {
-                _petAnimationPreviewFrameIndex = frameIndex + 1;
-            }
-            else if (motion.Loop)
-            {
-                _petAnimationPreviewFrameIndex = 0;
-            }
-            else
-            {
-                return;
-            }
-            if (_petAnimationPreviewTimer is not null)
-            {
-                _petAnimationPreviewTimer.Interval = TimeSpan.FromMilliseconds(
-                    Math.Clamp(frame.DurationMs, 16, 60_000));
-                _petAnimationPreviewTimer.Start();
-            }
-        }
-        catch
-        {
-            if (generation == _petAnimationPreviewGeneration)
-            {
-                _petAnimationPreviewTimer?.Stop();
-            }
-        }
+        CurrentPetPreviewImage.Package = package;
+        CurrentPetPreviewImage.IsAnimating = true;
+        CurrentPetPreviewImage.Play(motionId);
     }
 
     private static string ApplicationVersionText()
@@ -3058,14 +2971,6 @@ public sealed partial class MainPage : Page
                     behavior.DisplayName));
             }
 
-            _movementScreens.Clear();
-            foreach (MonitorWorkArea screen in app.AvailableMonitorWorkAreas())
-            {
-                _movementScreens.Add(new MonitorOptionItem(
-                    screen.Identifier,
-                    $"{screen.Identifier} · {screen.Width}×{screen.Height}"));
-            }
-
             PetMovementSettings movement = profile.Movement;
             MovementModeComboBox.SelectedIndex = movement.Mode switch
             {
@@ -3104,31 +3009,11 @@ public sealed partial class MainPage : Page
                     ? 1
                     : 0;
 
-            MovementBoundarySettings boundary = app.CurrentSettings.Overlay.MovementBoundary;
-            MovementBoundaryModeComboBox.SelectedIndex = boundary.Mode switch
-            {
-                MovementBoundaryMode.AllDisplays => 0,
-                MovementBoundaryMode.SelectedDisplay => 1,
-                MovementBoundaryMode.CustomArea => 2,
-                _ => 0,
-            };
-            MovementScreenComboBox.SelectedItem = _movementScreens.FirstOrDefault(item =>
-                string.Equals(
-                    item.Identifier,
-                    boundary.ScreenIdentifier,
-                    StringComparison.OrdinalIgnoreCase)) ?? _movementScreens.FirstOrDefault();
-            MovementScreenComboBox.IsEnabled = canEdit &&
-                MovementBoundaryModeComboBox.SelectedIndex != 0;
-
-            NormalizedMovementRect normalized = boundary.NormalizedRect is { IsValid: true } value
-                ? value
-                : new NormalizedMovementRect(0, 0, 1, 1);
-            MovementAreaXNumberBox.Value = normalized.X * 100;
-            MovementAreaYNumberBox.Value = Math.Max(
-                0,
-                1 - normalized.Y - normalized.Height) * 100;
-            MovementAreaWidthNumberBox.Value = normalized.Width * 100;
-            MovementAreaHeightNumberBox.Value = normalized.Height * 100;
+            var screens = app.AvailableMonitorWorkAreas();
+            IndividualBoundaryEditor.SetState(app.CurrentSettings.SelectedPetInstanceId, app.CurrentSettings.Overlay.MovementBoundary, screens, canEdit);
+            GlobalBoundaryEditor.SetState("global", app.CurrentSettings.GlobalMovementBoundary.Boundary, screens, canEdit);
+            GlobalBoundaryToggle.IsOn = app.CurrentSettings.GlobalMovementBoundary.IsEnabled;
+            GlobalBoundaryToggle.IsEnabled = canEdit;
 
             CursorFollowingAnimationEditor.SetState(
                 "이동 애니메이션",
@@ -3164,11 +3049,6 @@ public sealed partial class MainPage : Page
             AvoidingDetectionNumberBox.IsEnabled = canEdit;
             AvoidingSpeedNumberBox.IsEnabled = canEdit;
             AvoidingIdleBehaviorComboBox.IsEnabled = canEdit;
-            MovementBoundaryModeComboBox.IsEnabled = canEdit;
-            MovementAreaXNumberBox.IsEnabled = canEdit;
-            MovementAreaYNumberBox.IsEnabled = canEdit;
-            MovementAreaWidthNumberBox.IsEnabled = canEdit;
-            MovementAreaHeightNumberBox.IsEnabled = canEdit;
             RefreshMovementControlVisibility(canEdit);
         }
         catch (Exception exception)
@@ -3179,6 +3059,16 @@ public sealed partial class MainPage : Page
         {
             _isRefreshingMovementControls = false;
         }
+    }
+
+    internal void RefreshBoundaryMonitors()
+    {
+        if (Application.Current is not App app || !IsLoaded) return;
+        var screens = app.AvailableMonitorWorkAreas();
+        bool canEdit = app.SettingsStore.IsWritingEnabled;
+        IndividualBoundaryEditor.SetState(app.CurrentSettings.SelectedPetInstanceId, app.CurrentSettings.Overlay.MovementBoundary, screens, canEdit);
+        GlobalBoundaryEditor.SetState("global", app.CurrentSettings.GlobalMovementBoundary.Boundary, screens, canEdit);
+        UpdateMovementCurrentSummary();
     }
 
     private void RefreshMovementControlVisibility(bool canEdit)
@@ -3197,11 +3087,19 @@ public sealed partial class MainPage : Page
             : Visibility.Collapsed;
         MovementSpeedNumberBox.Header = isAvoiding ? "평상시 이동 속도 (px/s)" : "이동 속도 (px/s)";
         MovementBoundaryPanel.Visibility = isFixed ? Visibility.Collapsed : Visibility.Visible;
-        MovementScreenComboBox.IsEnabled = canEdit &&
-            MovementBoundaryModeComboBox.SelectedIndex != 0;
-        MovementCustomAreaPanel.Visibility = !isFixed && MovementBoundaryModeComboBox.SelectedIndex == 2
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        if (isFixed) IndividualBoundaryEditor.DiscardDraft();
+        bool global = Application.Current is App currentApp && currentApp.CurrentSettings.GlobalMovementBoundary.IsEnabled;
+        GlobalBoundaryEditor.Visibility = global ? Visibility.Visible : Visibility.Collapsed;
+        if (!global) GlobalBoundaryEditor.DiscardDraft();
+        RefreshMovementSelectionCards();
+        IndividualBoundaryEditor.Visibility = global ? Visibility.Collapsed : Visibility.Visible;
+        IndividualBoundaryStatus.Visibility = global ? Visibility.Visible : Visibility.Collapsed;
+        GlobalMovementBoundaryPanel.Visibility = Visibility.Visible;
+        GlobalBoundaryStatus.Text = !global
+            ? "공통 제한이 꺼져 있어 각 자동 이동 펫의 개별 범위를 사용합니다. 저장된 공통 범위는 유지됩니다."
+                + (isFixed ? " 현재 펫은 위치 고정이므로 범위 제한이 적용되지 않습니다." : "")
+            : isFixed ? "현재 펫은 위치 고정이므로 공통 제한이 적용되지 않습니다. 다른 자동 이동 펫에는 적용됩니다."
+            : "모든 자동 이동 펫에 공통 범위를 적용합니다. 이동 방식·속도·행동은 펫마다 유지됩니다.";
         CursorFollowingOptionsPanel.Visibility = isFollowing ? Visibility.Visible : Visibility.Collapsed;
         CursorAvoidingIdlePanel.Visibility = isAvoiding ? Visibility.Visible : Visibility.Collapsed;
         FreeRoamingOptionsPanel.Visibility = isFreeRoaming || avoidingRoams
@@ -3254,6 +3152,24 @@ public sealed partial class MainPage : Page
         PrefersFrontmostWindowToggle.IsOn = roaming.PrefersFrontmostWindow;
     }
 
+    private void RefreshMovementSelectionCards()
+    {
+        foreach (var (radio, card, selectedLabel) in new[]
+        {
+            (FixedMovementModeRadio, FixedMovementModeCard, FixedMovementModeSelected),
+            (FreeRoamingMovementModeRadio, FreeRoamingMovementModeCard, FreeRoamingMovementModeSelected),
+            (CursorFollowingMovementModeRadio, CursorFollowingMovementModeCard, CursorFollowingMovementModeSelected),
+            (CursorAvoidingMovementModeRadio, CursorAvoidingMovementModeCard, CursorAvoidingMovementModeSelected),
+        })
+        {
+            bool selected = radio.IsChecked == true;
+            card.Background = (Brush)Application.Current.Resources[selected ? "MongleControlAccentSubtleBrush" : "CardBackgroundFillColorDefaultBrush"];
+            card.BorderBrush = (Brush)Application.Current.Resources[selected ? "MongleControlAccentBrush" : "DividerStrokeColorDefaultBrush"];
+            card.BorderThickness = new Thickness(selected ? 2 : 1);
+            selectedLabel.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
     private void ApplyMovementSectionVisibility()
     {
         if (MovementSettingsCard is null)
@@ -3266,6 +3182,7 @@ public sealed partial class MainPage : Page
             ? Visibility.Visible
             : Visibility.Collapsed;
         MovementModeTitleText.Visibility = movementVisibility;
+        MovementModeCard.Visibility = movementVisibility;
         MovementModeChoicesGrid.Visibility = movementVisibility;
         MovementCurrentSummaryCard.Visibility = movementVisibility;
         MovementModeComboBox.Visibility = Visibility.Collapsed;
@@ -3278,6 +3195,7 @@ public sealed partial class MainPage : Page
         MovementBoundaryPanel.Visibility = movementOnly
             ? MovementBoundaryPanel.Visibility
             : Visibility.Collapsed;
+        GlobalMovementBoundaryPanel.Visibility = movementVisibility;
         CursorFollowingOptionsPanel.Visibility = movementOnly
             ? CursorFollowingOptionsPanel.Visibility
             : Visibility.Collapsed;
@@ -3308,10 +3226,10 @@ public sealed partial class MainPage : Page
             3 => "마우스 도망가기",
             _ => "위치 고정",
         };
-        string boundary = MovementBoundaryModeComboBox.SelectedIndex switch
+        string boundary = (Application.Current is App boundaryApp ? boundaryApp.CurrentSettings.GlobalMovementBoundary.Resolve(boundaryApp.CurrentSettings.Overlay).Mode : MovementBoundaryMode.AllDisplays) switch
         {
-            1 => "선택 모니터",
-            2 => "사용자 지정 범위",
+            MovementBoundaryMode.SelectedDisplay => "선택 모니터",
+            MovementBoundaryMode.CustomArea => "사용자 지정 범위",
             _ => "모든 화면",
         };
         if (MovementModeComboBox.SelectedIndex == 0)
@@ -5329,37 +5247,12 @@ public sealed partial class MainPage : Page
                 CursorAvoidingSettings = avoiding,
             };
 
-            MovementBoundaryMode boundaryMode = MovementBoundaryModeComboBox.SelectedIndex switch
-            {
-                1 => MovementBoundaryMode.SelectedDisplay,
-                2 => MovementBoundaryMode.CustomArea,
-                _ => MovementBoundaryMode.AllDisplays,
-            };
-            string? screenIdentifier = boundaryMode == MovementBoundaryMode.AllDisplays
-                ? null
-                : (MovementScreenComboBox.SelectedItem as MonitorOptionItem)?.Identifier
-                    ?? throw new InvalidOperationException("이동할 화면을 선택해 주세요.");
-            NormalizedMovementRect? normalized = boundaryMode == MovementBoundaryMode.CustomArea
-                ? RequiredMovementArea()
-                : null;
-            var boundary = new MovementBoundarySettings(
-                boundaryMode,
-                screenIdentifier,
-                normalized);
-
             app.SaveBehaviorProfile(profile with
             {
                 Movement = movement,
                 PettingMotionId = null,
                 PettingBehaviorId = SelectedMotionId(PettingMotionComboBox),
             });
-            if (boundary != app.CurrentSettings.Overlay.MovementBoundary)
-            {
-                app.SaveOverlaySettings(app.CurrentSettings.Overlay with
-                {
-                    MovementBoundary = boundary,
-                });
-            }
             MovementSettingsInfoBar.IsOpen = false;
         }
         catch (Exception exception)
@@ -5372,19 +5265,15 @@ public sealed partial class MainPage : Page
         }
     }
 
-    private NormalizedMovementRect RequiredMovementArea()
+    private void GlobalBoundaryToggle_Toggled(object sender, RoutedEventArgs e)
     {
-        double x = RequiredFiniteValue(MovementAreaXNumberBox, 0, 99, "왼쪽 여백") / 100;
-        double bottom = RequiredFiniteValue(MovementAreaYNumberBox, 0, 99, "아래쪽 여백") / 100;
-        double width = RequiredFiniteValue(MovementAreaWidthNumberBox, 1, 100, "영역 너비") / 100;
-        double height = RequiredFiniteValue(MovementAreaHeightNumberBox, 1, 100, "영역 높이") / 100;
-        double y = 1 - bottom - height;
-        var value = new NormalizedMovementRect(x, y, width, height);
-        if (!value.IsValid)
+        if (_isRefreshingMovementControls || Application.Current is not App app || !_isLoaded) return;
+        try
         {
-            throw new InvalidOperationException("사용자 지정 이동 영역이 모니터 범위를 벗어납니다. 여백과 크기를 조정해 주세요.");
+            IndividualBoundaryEditor.DiscardDraft();
+            app.SaveGlobalMovementBoundary(app.CurrentSettings.GlobalMovementBoundary with { IsEnabled = GlobalBoundaryToggle.IsOn });
         }
-        return value;
+        catch (Exception exception) { ShowMovementError(exception); }
     }
 
     private void ShowMovementError(Exception exception)
@@ -5502,15 +5391,6 @@ public sealed partial class MainPage : Page
         return timer;
     }
 
-    private DispatcherQueueTimer CreatePetAnimationPreviewTimer()
-    {
-        DispatcherQueueTimer timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(120);
-        timer.IsRepeating = false;
-        timer.Tick += async (_, _) => await ShowNextPetAnimationPreviewFrameAsync();
-        return timer;
-    }
-
     private void ScheduleDisplaySettingsSave()
     {
         _displaySaveTimer?.Stop();
@@ -5583,6 +5463,11 @@ public sealed partial class MainPage : Page
         PointerOverlapOpacityPanel.Visibility = PointerOverlapFadeToggle.IsOn
             ? Visibility.Visible
             : Visibility.Collapsed;
+        OverlapUnavailableText.Text = !ClickThroughToggle.IsOn
+            ? "클릭 통과가 꺼져 있어 겹침 흐리기가 적용되지 않습니다. 선택한 옵션은 보존됩니다."
+            : !PointerOverlapFadeToggle.IsOn ? "겹침 흐리기가 꺼져 있습니다."
+            : PointerOverlapOpacitySlider.Value >= OverlayOpacitySlider.Value ? "겹칠 때 불투명도가 기본값 이상이어서 더 흐려지지 않습니다." : "";
+        OverlapUnavailableText.Visibility = string.IsNullOrEmpty(OverlapUnavailableText.Text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateDisplayValueLabels()
@@ -5617,6 +5502,7 @@ public sealed partial class MainPage : Page
         OverlayOpacityValueText.Text = $"{OverlayOpacitySlider.Value:P0}";
         PointerOverlapOpacityValueText.Text =
             $"{PointerOverlapOpacitySlider.Value:P0}";
+        UpdateDisplayOptionPresentation();
     }
 
     private void ShowDisplaySettingsError(Exception exception)
@@ -5645,7 +5531,6 @@ public sealed partial class MainPage : Page
 
     public sealed record MotionOptionItem(string Id, string DisplayName);
 
-    public sealed record MonitorOptionItem(string Identifier, string DisplayName);
 
     public sealed record BehaviorStepEditorItem(
         int Index,
@@ -5677,10 +5562,11 @@ public sealed partial class MainPage : Page
         private bool _canMoveDown;
         private bool _canExport;
         private bool _canRemove;
-        private BitmapImage? _preview;
-        private PetBehaviorKey? _previewPetKey;
-        private string? _previewPath;
-        private long _previewGeneration;
+        private LoadedPetPackage? _package;
+        private bool _canEdit;
+        public bool CanEdit { get => _canEdit; set => SetProperty(ref _canEdit, value); }
+        public LoadedPetPackage? Package { get => _package; set => SetProperty(ref _package, value); }
+        public bool IsSelected => _isSelected;
 
         public ActivePetItem(Guid instanceId)
         {
@@ -5775,12 +5661,6 @@ public sealed partial class MainPage : Page
             private set => SetProperty(ref _displayOrder, value);
         }
 
-        public BitmapImage? Preview
-        {
-            get => _preview;
-            private set => SetProperty(ref _preview, value);
-        }
-
         public Visibility SelectionVisibility => _isSelected
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -5861,41 +5741,13 @@ public sealed partial class MainPage : Page
             if (_isSelected != isSelected)
             {
                 _isSelected = isSelected;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
                 PropertyChanged?.Invoke(
                     this,
                     new PropertyChangedEventArgs(nameof(SelectionVisibility)));
                 PropertyChanged?.Invoke(
                     this,
                     new PropertyChangedEventArgs(nameof(ExpandedVisibility)));
-            }
-        }
-
-        public bool BeginPreviewLoad(
-            PetBehaviorKey petKey,
-            string? previewPath,
-            out long generation)
-        {
-            if (_previewPetKey == petKey &&
-                string.Equals(_previewPath, previewPath, StringComparison.OrdinalIgnoreCase))
-            {
-                generation = _previewGeneration;
-                return false;
-            }
-
-            _previewPetKey = petKey;
-            _previewPath = previewPath;
-            Preview = null;
-            generation = ++_previewGeneration;
-            return true;
-        }
-
-        public bool NeedsPreview(PetBehaviorKey petKey) => _previewPetKey != petKey;
-
-        public void CompletePreviewLoad(long generation, BitmapImage? preview)
-        {
-            if (generation == _previewGeneration)
-            {
-                Preview = preview;
             }
         }
 

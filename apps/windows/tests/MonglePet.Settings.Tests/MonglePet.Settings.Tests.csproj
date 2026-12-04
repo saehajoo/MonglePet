@@ -52,4 +52,7 @@
           Link="Fixtures\schema-v16-dwell-modes.expected.json"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../../shared/Fixtures/Settings/*global-boundary*.json" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

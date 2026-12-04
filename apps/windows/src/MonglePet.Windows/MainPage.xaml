@@ -102,6 +102,7 @@
             </NavigationViewItem>
         </NavigationView.MenuItems>
         <ScrollViewer
+            x:Name="SettingsScrollViewer"
             HorizontalContentAlignment="Stretch"
             HorizontalScrollBarVisibility="Disabled"
             HorizontalScrollMode="Disabled"
@@ -221,448 +222,178 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
-
-            <Border
-                x:Name="ActivePetsCard"
-                Style="{StaticResource SettingsCardStyle}">
-                <StackPanel Spacing="12">
-                    <TextBlock
-                        Style="{StaticResource SettingsCaptionStyle}"
-                        Text="각 펫은 독립된 이미지, 행동, 이동과 말풍선 설정을 사용합니다. 잠시 숨기려면 삭제하지 말고 재워 주세요." />
-                    <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="펫 추가" />
-                    <Grid Width="320" HorizontalAlignment="Left" ColumnSpacing="10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button
-                            AutomationProperties.Name="펫 만들기"
-                            Click="CreatePetButton_Click"
-                            HorizontalAlignment="Stretch"
-                            Style="{StaticResource MonglePrimaryButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <Viewbox Width="14" Height="14">
-                                    <SymbolIcon Symbol="Add" />
-                                </Viewbox>
-                                <TextBlock Text="펫 만들기" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            Grid.Column="1"
-                             AutomationProperties.Name="펫 가져오기"
-                             Click="ImportPetFromDashboardButton_Click"
-                             HorizontalAlignment="Stretch"
-                             Style="{StaticResource MyPetsSecondaryButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <Viewbox Width="14" Height="14">
-                                    <SymbolIcon Symbol="Download" />
-                                </Viewbox>
-                                <TextBlock Text="펫 가져오기" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                    <Border
-                        Margin="0,4,0,0"
-                        Padding="0,12,0,0"
-                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-                        BorderThickness="0,1,0,0">
-                        <StackPanel Spacing="6">
-                            <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="전체 펫 제어" />
-                            <Grid Width="450" HorizontalAlignment="Left" ColumnSpacing="10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button
-                                     AutomationProperties.Name="모두 깨우기"
-                                     Click="WakeAllPetsButton_Click"
-                                     HorizontalAlignment="Stretch"
-                                     Style="{StaticResource MyPetsSecondaryButtonStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                        <Viewbox Width="14" Height="14">
-                                            <SymbolIcon Symbol="Play" />
-                                        </Viewbox>
-                                        <TextBlock Text="모두 깨우기" />
-                                    </StackPanel>
-                                </Button>
-                                <Button
-                                     Grid.Column="1"
-                                     AutomationProperties.Name="모두 재우기"
-                                     Click="TuckAwayAllPetsButton_Click"
-                                     HorizontalAlignment="Stretch"
-                                     Style="{StaticResource MyPetsSecondaryButtonStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                        <Viewbox Width="14" Height="14">
-                                            <SymbolIcon Symbol="Stop" />
-                                        </Viewbox>
-                                        <TextBlock Text="모두 재우기" />
-                                    </StackPanel>
-                                </Button>
-                                <Button
-                                     Grid.Column="2"
-                                     AutomationProperties.Name="모든 펫 일시정지 또는 계속"
-                                     Click="PauseAllPetsButton_Click"
-                                     HorizontalAlignment="Stretch"
-                                     Style="{StaticResource MyPetsSecondaryButtonStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                        <Viewbox Width="14" Height="14">
-                                            <SymbolIcon x:Name="PauseAllPetsIcon" Symbol="Pause" />
-                                        </Viewbox>
-                                        <TextBlock x:Name="PauseAllPetsText" Text="모두 일시정지" />
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    <Border
-                        x:Name="PetExportProgressPanel"
-                        Padding="14"
-                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                        CornerRadius="10"
-                        Visibility="Collapsed">
-                        <StackPanel Spacing="8">
-                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="공유 파일 준비 중" />
-                            <TextBlock
-                                x:Name="PetExportProgressText"
-                                AutomationProperties.LiveSetting="Polite"
-                                Style="{StaticResource SettingsCaptionStyle}"
-                                Text="파일을 확인하고 있습니다." />
-                            <ProgressBar
-                                x:Name="PetExportProgressBar"
-                                AutomationProperties.Name="펫 공유 파일 준비 진행률"
-                                IsIndeterminate="True"
-                                Maximum="100" />
-                        </StackPanel>
-                    </Border>
-                    <InfoBar
-                        x:Name="PetExportResultInfoBar"
-                        AutomationProperties.Name="펫 내보내기 결과"
-                        CloseButtonClick="PetExportResultInfoBar_CloseButtonClick"
-                        IsClosable="True"
-                        IsOpen="False" />
-                    <ListView
-                        x:Name="ActivePetsList"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        HorizontalContentAlignment="Stretch"
-                        IsItemClickEnabled="False"
-                        SelectionChanged="ActivePetsList_SelectionChanged"
-                        SelectionMode="Single">
-                        <ListView.ItemContainerStyle>
-                            <Style TargetType="ListViewItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="IsTabStop" Value="True" />
-                                <Setter Property="Padding" Value="0" />
-                                <Setter Property="Margin" Value="0,3" />
-                                <Setter Property="UseSystemFocusVisuals" Value="True" />
-                            </Style>
-                        </ListView.ItemContainerStyle>
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <Grid>
-                                    <Border Padding="16" CornerRadius="16" Style="{StaticResource SettingsSubcardStyle}">
-                                        <Grid x:Name="ActivePetCardGrid" ColumnSpacing="16" RowSpacing="8">
-                                            <VisualStateManager.VisualStateGroups>
-                                                <VisualStateGroup x:Name="ActivePetCardWidthStates">
-                                                    <VisualState x:Name="CompactActivePetCard">
-                                                        <VisualState.StateTriggers>
-                                                            <AdaptiveTrigger MinWindowWidth="0" />
-                                                        </VisualState.StateTriggers>
-                                                        <VisualState.Setters>
-                                                            <Setter Target="ActivePetPreviewColumn.Width" Value="64" />
-                                                            <Setter Target="ActivePetPreview.Width" Value="64" />
-                                                            <Setter Target="ActivePetPreview.Height" Value="64" />
-                                                            <Setter Target="ActivePetCardGrid.ColumnSpacing" Value="12" />
-                                                            <Setter Target="ActivePetStatusDescriptions.Orientation" Value="Vertical" />
-                                                            <Setter Target="DuplicateActivePetText.Visibility" Value="Collapsed" />
-                                                            <Setter Target="ExportActivePetText.Visibility" Value="Collapsed" />
-                                                        </VisualState.Setters>
-                                                    </VisualState>
-                                                    <VisualState x:Name="WideActivePetCard">
-                                                        <VisualState.StateTriggers>
-                                                            <AdaptiveTrigger MinWindowWidth="760" />
-                                                        </VisualState.StateTriggers>
-                                                        <VisualState.Setters>
-                                                            <Setter Target="ActivePetPreviewColumn.Width" Value="84" />
-                                                            <Setter Target="ActivePetPreview.Width" Value="84" />
-                                                            <Setter Target="ActivePetPreview.Height" Value="84" />
-                                                            <Setter Target="ActivePetCardGrid.ColumnSpacing" Value="16" />
-                                                            <Setter Target="ActivePetStatusDescriptions.Orientation" Value="Horizontal" />
-                                                            <Setter Target="DuplicateActivePetText.Visibility" Value="Visible" />
-                                                            <Setter Target="ExportActivePetText.Visibility" Value="Visible" />
-                                                        </VisualState.Setters>
-                                                    </VisualState>
-                                                </VisualStateGroup>
-                                            </VisualStateManager.VisualStateGroups>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition x:Name="ActivePetPreviewColumn" Width="84" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Border
-                                                x:Name="ActivePetPreview"
-                                                Grid.RowSpan="5"
-                                                Width="84"
-                                                Height="84"
-                                                VerticalAlignment="Top"
-                                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                                CornerRadius="12">
-                                                <Grid>
-                                                    <TextBlock
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        FontSize="28"
-                                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                                        Text="🐾" />
-                                                    <Image Margin="6" Source="{Binding Preview}" Stretch="Uniform" />
-                                                </Grid>
-                                            </Border>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{Binding DisplayName}" />
-                                                <TextBlock
-                                                    VerticalAlignment="Center"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{ThemeResource MongleControlAccentBrush}"
-                                                    Text="설정 중"
-                                                    Visibility="{Binding SelectionVisibility}" />
-                                            </StackPanel>
-                                            <Grid
-                                                Grid.Row="2"
-                                                Grid.Column="2"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                ColumnSpacing="8">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock
-                                                    Margin="0,2,0,0"
-                                                    VerticalAlignment="Center"
-                                                    LineHeight="20"
-                                                    LineStackingStrategy="BlockLineHeight"
-                                                    Style="{StaticResource SettingsCaptionStyle}"
-                                                    Text="{Binding StatusTitle}" />
-                                                <ToggleSwitch
-                                                    Grid.Column="1"
-                                                    AutomationProperties.Name="펫 화면 표시"
-                                                    Height="34"
-                                                    HorizontalAlignment="Right"
-                                                    VerticalAlignment="Center"
-                                                    IsOn="{Binding IsAwake, Mode=OneWay}"
-                                                    MinHeight="34"
-                                                    MinWidth="44"
-                                                    OffContent="{x:Null}"
-                                                    OnContent="{x:Null}"
-                                                    Tag="{Binding InstanceId}"
-                                                    ToolTipService.ToolTip="펫 깨우기 또는 재우기"
-                                                    Width="44"
-                                                    Toggled="ActivePetAwakeToggle_Toggled">
-                                                    <ToggleSwitch.Resources>
-                                                        <ResourceDictionary>
-                                                            <ResourceDictionary.ThemeDictionaries>
-                                                                <ResourceDictionary x:Key="Default">
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FFC6C6C6" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FFDADADA" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FFB0B0B0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#FF777777" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#FFC6C6C6" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#FFDADADA" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#FFB0B0B0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="#FF777777" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FF303030" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FF303030" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FF303030" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="#FFB0B0B0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#FF303030" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#FF3A3A3A" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#FF252525" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOffDisabled" Color="#FF404040" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#FF858585" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#FFA0A0A0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#FF707070" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="#FF606060" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FFC6C6C6" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFDADADA" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#FFB0B0B0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="#FF8A8A8A" />
-                                                                </ResourceDictionary>
-                                                                <ResourceDictionary x:Key="Light">
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FF666666" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FF505050" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FF3E3E3E" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#FFAAAAAA" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#FF666666" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#FF505050" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#FF3E3E3E" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="#FFAAAAAA" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFF7F7F7" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFFFF" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFF0F0F0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="#FFF0F0F0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#FFE4E4E4" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#FFF0F0F0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#FFD0D0D0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchFillOffDisabled" Color="#FFF0F0F0" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#FF8A8A8A" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#FF707070" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#FF5F5F5F" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="#FFC8C8C8" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FF666666" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FF505050" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#FF3E3E3E" />
-                                                                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="#FF999999" />
-                                                                </ResourceDictionary>
-                                                            </ResourceDictionary.ThemeDictionaries>
-                                                        </ResourceDictionary>
-                                                    </ToggleSwitch.Resources>
-                                                </ToggleSwitch>
-                                            </Grid>
-                                            <TextBlock
-                                                Grid.Row="1"
-                                                Grid.Column="1"
-                                                Style="{StaticResource SettingsCaptionStyle}"
-                                                Text="{Binding OriginalNameText}"
-                                                Visibility="{Binding OriginalNameVisibility}" />
-                                            <StackPanel
-                                                x:Name="ActivePetStatusDescriptions"
-                                                Grid.Row="2"
-                                                Grid.Column="1"
-                                                Orientation="Horizontal"
-                                                Spacing="16">
-                                                <TextBlock
-                                                    FontSize="11"
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Text="{Binding MovementStatus}" />
-                                                <TextBlock
-                                                    FontSize="11"
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Text="{Binding InteractionStatus}" />
-                                            </StackPanel>
-                                            <Grid Grid.Row="3" Grid.Column="1" ColumnSpacing="8">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox
-                                                    PlaceholderText="구분 이름 (선택)"
-                                                    Tag="{Binding InstanceId}"
-                                                    Text="{Binding Nickname, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                                <Button
-                                                    Grid.Column="1"
-                                                    VerticalAlignment="Stretch"
-                                                     Click="SaveActivePetNicknameButton_Click"
-                                                     Content="저장"
-                                                     IsEnabled="{Binding CanSaveNickname}"
-                                                     Style="{StaticResource MyPetsSecondaryButtonStyle}"
-                                                     Tag="{Binding InstanceId}" />
-                                            </Grid>
-                                            <StackPanel
-                                                Grid.Row="3"
-                                                Grid.Column="2"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                Orientation="Horizontal"
-                                                Spacing="2">
-                                                <Button
-                                                    AutomationProperties.Name="한 단계 앞으로"
-                                                    Click="MoveActivePetUpButton_Click"
-                                                    IsEnabled="{Binding CanMoveUp}"
-                                                    Style="{StaticResource ActivePetIconButtonStyle}"
-                                                    Tag="{Binding InstanceId}"
-                                                    ToolTipService.ToolTip="한 단계 앞으로">
-                                                    <TextBlock FontSize="15" Text="↑" />
-                                                </Button>
-                                                <Button
-                                                    AutomationProperties.Name="한 단계 뒤로"
-                                                    Click="MoveActivePetDownButton_Click"
-                                                    IsEnabled="{Binding CanMoveDown}"
-                                                    Style="{StaticResource ActivePetIconButtonStyle}"
-                                                    Tag="{Binding InstanceId}"
-                                                    ToolTipService.ToolTip="한 단계 뒤로">
-                                                    <TextBlock FontSize="15" Text="↓" />
-                                                </Button>
-                                            </StackPanel>
-                                            <StackPanel
-                                                Grid.Row="4"
-                                                Grid.Column="1"
-                                                Orientation="Horizontal"
-                                                Spacing="8">
-                                                <Button
-                                                     AutomationProperties.Name="펫 사본 만들기"
-                                                     Click="DuplicateActivePetButton_Click"
-                                                     Style="{StaticResource MyPetsSecondaryButtonStyle}"
-                                                     Tag="{Binding InstanceId}"
-                                                    ToolTipService.ToolTip="펫 사본 만들기">
-                                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                                        <Viewbox Width="14" Height="14">
-                                                            <SymbolIcon Symbol="Copy" />
-                                                        </Viewbox>
-                                                        <TextBlock x:Name="DuplicateActivePetText" Text="펫 사본 만들기" />
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button
-                                                     AutomationProperties.Name="패키지로 내보내기"
-                                                     Click="ExportActivePetButton_Click"
-                                                     Style="{StaticResource MyPetsSecondaryButtonStyle}"
-                                                     Tag="{Binding InstanceId}"
-                                                    ToolTipService.ToolTip="패키지로 내보내기"
-                                                    Visibility="{Binding ExportVisibility}">
-                                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                                        <Viewbox Width="14" Height="14">
-                                                            <SymbolIcon Symbol="Upload" />
-                                                        </Viewbox>
-                                                        <TextBlock x:Name="ExportActivePetText" Text="패키지로 내보내기" />
-                                                    </StackPanel>
-                                                </Button>
-                                            </StackPanel>
-                                            <Button
-                                                Grid.Row="4"
-                                                Grid.Column="2"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                AutomationProperties.Name="펫과 모든 설정 완전히 삭제"
-                                                Click="RemoveActivePetButton_Click"
-                                                Foreground="{ThemeResource MongleDangerForegroundBrush}"
-                                                IsEnabled="{Binding CanRemove}"
-                                                Style="{StaticResource ActivePetIconButtonStyle}"
-                                                Tag="{Binding InstanceId}"
-                                                ToolTipService.ToolTip="펫과 모든 설정 완전히 삭제">
-                                                <Viewbox Width="15" Height="15">
-                                                    <SymbolIcon Symbol="Delete" />
-                                                </Viewbox>
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                    <Border
-                                        Background="{ThemeResource MongleControlAccentBrush}"
-                                        CornerRadius="16"
-                                        IsHitTestVisible="False"
-                                        Opacity="0.09"
-                                        Visibility="{Binding SelectionVisibility}" />
-                                    <Border
-                                        BorderBrush="{ThemeResource MongleControlAccentBrush}"
-                                        BorderThickness="1.5"
-                                        CornerRadius="16"
-                                        IsHitTestVisible="False"
-                                        Opacity="0.55"
-                                        Visibility="{Binding SelectionVisibility}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
+            <StackPanel x:Name="ActivePetsCard" Spacing="16">
+                <Border x:Name="PetAddCard" Style="{StaticResource SettingsCardStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="펫 추가" FontWeight="SemiBold" VerticalAlignment="Center"/><Grid Grid.Column="1" Width="320" HorizontalAlignment="Left" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button
+                                AutomationProperties.Name="펫 만들기"
+                                Click="CreatePetButton_Click"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource MonglePrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox Width="14" Height="14">
+                                        <SymbolIcon Symbol="Add" />
+                                    </Viewbox>
+                                    <TextBlock Text="펫 만들기" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="1"
+                                AutomationProperties.Name="펫 가져오기"
+                                Click="ImportPetFromDashboardButton_Click"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource MyPetsSecondaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox Width="14" Height="14">
+                                        <SymbolIcon Symbol="Download" />
+                                    </Viewbox>
+                                    <TextBlock Text="펫 가져오기" />
+                                </StackPanel>
+                            </Button>
+                        </Grid><local:SettingsHelpButton Grid.Column="2" HelpTitle="펫 추가" HelpText="각 펫은 독립된 이미지·행동·이동·말풍선 설정을 사용합니다. 선택한 펫만 목록에서 미리보기를 재생하며 실제 데스크톱 펫은 각자 실행됩니다."/></Grid></Border>
+                <Border x:Name="AllPetsControlCard" Style="{StaticResource SettingsCardStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="전체 펫 제어" FontWeight="SemiBold" VerticalAlignment="Center"/><Grid Grid.Column="1" MaxWidth="450" HorizontalAlignment="Left" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button
+                                AutomationProperties.Name="모두 깨우기"
+                                Click="WakeAllPetsButton_Click"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource MyPetsSecondaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox Width="14" Height="14">
+                                        <SymbolIcon Symbol="Play" />
+                                    </Viewbox>
+                                    <TextBlock Text="모두 깨우기" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="1"
+                                AutomationProperties.Name="모두 재우기"
+                                Click="TuckAwayAllPetsButton_Click"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource MyPetsSecondaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox Width="14" Height="14">
+                                        <SymbolIcon Symbol="Stop" />
+                                    </Viewbox>
+                                    <TextBlock Text="모두 재우기" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="2"
+                                AutomationProperties.Name="모든 펫 일시정지 또는 계속"
+                                Click="PauseAllPetsButton_Click"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource MyPetsSecondaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox Width="14" Height="14">
+                                        <SymbolIcon x:Name="PauseAllPetsIcon" Symbol="Pause" />
+                                    </Viewbox>
+                                    <TextBlock x:Name="PauseAllPetsText" Text="모두 일시정지" />
+                                </StackPanel>
+                            </Button>
+                        </Grid><local:SettingsHelpButton Grid.Column="2" HelpTitle="전체 펫 제어" HelpText="모두 깨우기·재우기는 화면 표시를 바꿉니다. 모두 일시정지는 실행 중인 펫의 움직임과 재생을 잠시 멈추며 계속하기로 재개합니다."/></Grid></Border>
+                <Border
+                    x:Name="PetExportProgressPanel"
+                    Padding="14"
+                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                    CornerRadius="10"
+                    Visibility="Collapsed">
+                    <StackPanel Spacing="8">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="공유 파일 준비 중" />
+                        <TextBlock
+                            x:Name="PetExportProgressText"
+                            AutomationProperties.LiveSetting="Polite"
+                            Style="{StaticResource SettingsCaptionStyle}"
+                            Text="파일을 확인하고 있습니다." />
+                        <ProgressBar
+                            x:Name="PetExportProgressBar"
+                            AutomationProperties.Name="펫 공유 파일 준비 진행률"
+                            IsIndeterminate="True"
+                            Maximum="100" />
+                    </StackPanel>
+                </Border>
+                <InfoBar
+                    x:Name="PetExportResultInfoBar"
+                    AutomationProperties.Name="펫 내보내기 결과"
+                    CloseButtonClick="PetExportResultInfoBar_CloseButtonClick"
+                    IsClosable="True"
+                    IsOpen="False" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="MyPetsCountText" Text="내 펫" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="펫을 선택하면 왼쪽 메뉴에서 개별 설정을 바꿀 수 있습니다."/>
+                    <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="잠시 숨기려면 재워 주세요. 완전히 삭제하면 이미지와 설정이 함께 삭제됩니다."/>
                 </StackPanel>
-            </Border>
-
+                <ListView
+                    x:Name="ActivePetsList"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    HorizontalContentAlignment="Stretch"
+                    IsItemClickEnabled="False"
+                    SelectionChanged="ActivePetsList_SelectionChanged"
+                    SelectionMode="Single">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="IsTabStop" Value="True" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,3" />
+                            <Setter Property="UseSystemFocusVisuals" Value="True" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Border Style="{StaticResource SettingsCardStyle}" Padding="16">
+                                    <Grid ColumnSpacing="14" RowSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="72"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.RowSpan="3" Width="72" Height="72" VerticalAlignment="Top" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="10">
+                                            <Grid>
+                                                <TextBlock Text="🐾" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <local:PetCompositionPreview Margin="5" Package="{Binding Package}" IsAnimating="{Binding IsSelected}"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="3">
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="✓ 설정 대상" FontSize="12" Foreground="{ThemeResource MongleControlAccentBrush}" Visibility="{Binding SelectionVisibility}"/>
+                                            <TextBlock Text="{Binding OriginalNameText}" Style="{StaticResource SettingsCaptionStyle}" Visibility="{Binding OriginalNameVisibility}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" VerticalAlignment="Top" Content="⋯" FontSize="22" Width="36" Height="32" Padding="4" AutomationProperties.Name="펫 부가 작업" ToolTipService.ToolTip="이름 변경·복사·내보내기·순서·삭제" Tag="{Binding InstanceId}" IsEnabled="{Binding CanEdit}" Click="ActivePetMoreButton_Click"/>
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+                                            <TextBlock Text="{Binding MovementStatus}" Style="{StaticResource SettingsCaptionStyle}"/>
+                                            <TextBlock Text="{Binding InteractionStatus}" Style="{StaticResource SettingsCaptionStyle}"/>
+                                        </StackPanel>
+                                        <Grid Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding StatusTitle}" VerticalAlignment="Center" FontSize="12"/>
+                                            <ToggleSwitch Grid.Column="1" AutomationProperties.Name="펫 깨우기 또는 재우기" IsOn="{Binding IsAwake, Mode=OneWay}" IsEnabled="{Binding CanEdit}" OffContent="{x:Null}" OnContent="{x:Null}" MinWidth="44" Width="44" Tag="{Binding InstanceId}" ToolTipService.ToolTip="펫 깨우기 또는 재우기" Toggled="ActivePetAwakeToggle_Toggled"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                                <Border CornerRadius="12" BorderBrush="{ThemeResource MongleControlAccentBrush}" BorderThickness="2" IsHitTestVisible="False" Visibility="{Binding SelectionVisibility}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </StackPanel>
             <Border
                 x:Name="GeneralSettingsCard"
                 Style="{StaticResource SettingsCardStyle}"
@@ -683,178 +414,205 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
-
-            <Border
-                x:Name="OverlaySettingsCard"
-                Style="{StaticResource SettingsCardStyle}"
-                Visibility="Collapsed">
-                <StackPanel Spacing="16">
-                    <StackPanel x:Name="OverlayDisplayPanel" Spacing="16">
+            <StackPanel x:Name="OverlaySettingsCard" Spacing="16" Visibility="Collapsed">
+                <StackPanel x:Name="OverlayDisplayPanel" Spacing="16">
+                    <Border Style="{StaticResource SettingsCardStyle}">
                         <StackPanel Spacing="4">
-                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="화면 표시" />
-                            <TextBlock
-                                Style="{StaticResource SettingsCaptionStyle}"
-                                Text="펫의 크기와 선명도, 화면 위에서 마우스와 겹칠 때의 표시 방법을 정합니다." />
+                            <TextBlock x:Name="DisplayTargetPetText" Text="설정 대상 펫" FontSize="18" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="이 펫에만 적용 · 변경하면 바로 반영됩니다."/>
                         </StackPanel>
-                        <StackPanel Spacing="6">
+                    </Border>
+                    <Border x:Name="DisplaySizeCard" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="12">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="108" />
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock VerticalAlignment="Center" Text="펫 크기" />
-                                <Slider
-                                    x:Name="OverlayWidthSlider"
-                                    Grid.Column="1"
-                                    Maximum="384"
-                                    Minimum="19.2"
-                                    SmallChange="9.6"
-                                    StepFrequency="9.6"
-                                    ValueChanged="DisplaySlider_ValueChanged" />
-                                <NumberBox
-                                    x:Name="OverlayScalePercentNumberBox"
-                                    Grid.Column="2"
-                                    AutomationProperties.Name="펫 크기 백분율"
-                                    Maximum="200"
-                                    Minimum="10"
-                                    SmallChange="5"
-                                    SpinButtonPlacementMode="Compact"
-                                    Value="100"
-                                    ValueChanged="OverlayScalePercentNumberBox_ValueChanged" />
+                                <TextBlock Text="크기" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <local:SettingsHelpButton Grid.Column="1" HelpTitle="펫 크기" HelpText="100%는 192px이며 10%~200% 범위에서 펫마다 따로 저장됩니다. 빠른 크기를 선택하거나 숫자를 직접 입력할 수 있습니다."/>
                             </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock VerticalAlignment="Center" Style="{StaticResource SettingsCaptionStyle}" Text="빠른 크기" />
-                                <Button Click="OverlaySizePresetButton_Click" Content="10%" Tag="10" />
-                                <Button Click="OverlaySizePresetButton_Click" Content="25%" Tag="25" />
-                                <Button Click="OverlaySizePresetButton_Click" Content="50%" Tag="50" />
-                                <Button Click="OverlaySizePresetButton_Click" Content="100%" Tag="100" />
-                                <Button Click="OverlaySizePresetButton_Click" Content="150%" Tag="150" />
-                                <Button Click="OverlaySizePresetButton_Click" Content="200%" Tag="200" />
+                            <StackPanel Spacing="6">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="108" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="펫 크기" />
+                                    <Slider
+                                        x:Name="OverlayWidthSlider"
+                                        Grid.Column="1"
+                                        Maximum="384"
+                                        Minimum="19.2"
+                                        SmallChange="9.6"
+                                        StepFrequency="9.6"
+                                        ValueChanged="DisplaySlider_ValueChanged" />
+                                    <Grid Grid.Column="2" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <NumberBox
+                                            x:Name="OverlayScalePercentNumberBox"
+
+                                            AutomationProperties.Name="펫 크기 백분율"
+                                            Maximum="200"
+                                            Minimum="10"
+                                            SmallChange="5"
+                                            SpinButtonPlacementMode="Compact"
+                                            Value="100"
+                                            ValueChanged="OverlayScalePercentNumberBox_ValueChanged" />
+                                        <TextBlock Grid.Column="1" Text="%" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource SettingsCaptionStyle}" Text="빠른 크기" />
+                                    <Button Click="OverlaySizePresetButton_Click" Content="10%" Tag="10" />
+                                    <Button Click="OverlaySizePresetButton_Click" Content="25%" Tag="25" />
+                                    <Button Click="OverlaySizePresetButton_Click" Content="50%" Tag="50" />
+                                    <Button Click="OverlaySizePresetButton_Click" Content="100%" Tag="100" />
+                                    <Button Click="OverlaySizePresetButton_Click" Content="150%" Tag="150" />
+                                    <Button Click="OverlaySizePresetButton_Click" Content="200%" Tag="200" />
+                                </StackPanel>
+                                <InfoBar
+                                    x:Name="TinyPetInfoBar"
+                                    IsClosable="False"
+                                    IsOpen="False"
+                                    Message="아주 작은 펫은 찾거나 드래그하기 어려울 수 있습니다. 설정에서 다시 크게 만들거나 ‘현재 화면으로 가져오기’를 사용하세요."
+                                    Severity="Warning"
+                                    Title="아주 작은 펫 크기">
+                                    <InfoBar.ActionButton>
+                                        <Button Click="BringPetToCurrentScreenButton_Click" Content="현재 화면으로 가져오기" />
+                                    </InfoBar.ActionButton>
+                                </InfoBar>
                             </StackPanel>
-                            <InfoBar
-                                x:Name="TinyPetInfoBar"
-                                IsClosable="False"
-                                IsOpen="False"
-                                Message="아주 작은 펫은 찾거나 드래그하기 어려울 수 있습니다. 설정에서 다시 크게 만들거나 ‘현재 화면으로 가져오기’를 사용하세요."
-                                Severity="Warning"
-                                Title="아주 작은 펫 크기">
-                                <InfoBar.ActionButton>
-                                    <Button Click="BringPetToCurrentScreenButton_Click" Content="현재 화면으로 가져오기" />
-                                </InfoBar.ActionButton>
-                            </InfoBar>
-                            <TextBlock
-                                Style="{StaticResource SettingsCaptionStyle}"
-                                Text="100%는 192px이며 10%~200% 범위에서 펫마다 따로 저장됩니다." />
                         </StackPanel>
-                        <Border Style="{StaticResource SettingsDividerStyle}" />
-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="화면 표현" />
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="56" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock VerticalAlignment="Center" Text="기본 투명도" />
-                            <Slider
-                                x:Name="OverlayOpacitySlider"
-                                Grid.Column="1"
-                                Maximum="1"
-                                Minimum="0.1"
-                                SmallChange="0.05"
-                                StepFrequency="0.05"
-                                ValueChanged="DisplaySlider_ValueChanged" />
-                            <TextBlock
-                                x:Name="OverlayOpacityValueText"
-                                Grid.Column="2"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center" />
-                        </Grid>
-                        <ToggleSwitch
-                            x:Name="PixelArtToggle"
-                            Header="픽셀 아트 선명하게"
-                            Toggled="PixelArtToggle_Toggled" />
-                        <TextBlock
-                            Style="{StaticResource SettingsCaptionStyle}"
-                            Text="픽셀 아트의 확대 경계를 또렷하게 표시합니다. 일반 일러스트에서는 계단 현상이 보일 수 있습니다."
-                            TextWrapping="Wrap" />
-                        <Border Style="{StaticResource SettingsDividerStyle}" />
-                        <ToggleSwitch
-                            x:Name="ClickThroughToggle"
-                            Header="클릭 통과"
-                            IsOn="True"
-                            Toggled="ClickThroughToggle_Toggled" />
-                        <TextBlock
-                            x:Name="ClickThroughDescriptionText"
-                            Style="{StaticResource SettingsCaptionStyle}"
-                            TextWrapping="Wrap" />
-                        <Border Style="{StaticResource SettingsDividerStyle}" />
-                        <ToggleSwitch
-                            x:Name="PointerOverlapFadeToggle"
-                            Header="마우스가 펫과 겹치면 더 투명하게"
-                            Toggled="PointerOverlapFadeToggle_Toggled" />
-                        <StackPanel x:Name="PointerOverlapOpacityPanel" Spacing="6">
+                    </Border>
+                    <Border x:Name="DisplayAppearanceCard" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="화면 표현" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <local:SettingsHelpButton Grid.Column="1" HelpTitle="화면 표현" HelpText="기본 불투명도는 평소 펫이 보이는 정도입니다. 픽셀 아트 선명하게는 확대 경계를 또렷하게 표시하며, 일반 일러스트에서는 계단 현상이 보일 수 있습니다."/>
+                            </Grid>
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="56" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock VerticalAlignment="Center" Text="겹침 투명도" />
+                                <TextBlock VerticalAlignment="Center" Text="기본 불투명도" />
                                 <Slider
-                                    x:Name="PointerOverlapOpacitySlider"
+                                    x:Name="OverlayOpacitySlider"
                                     Grid.Column="1"
                                     Maximum="1"
-                                    Minimum="0.05"
+                                    Minimum="0.1"
                                     SmallChange="0.05"
                                     StepFrequency="0.05"
                                     ValueChanged="DisplaySlider_ValueChanged" />
                                 <TextBlock
-                                    x:Name="PointerOverlapOpacityValueText"
+                                    x:Name="OverlayOpacityValueText"
                                     Grid.Column="2"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center" />
                             </Grid>
+                            <ToggleSwitch
+                                x:Name="PixelArtToggle"
+                                Header="픽셀 아트 선명하게"
+                                Toggled="PixelArtToggle_Toggled" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="DisplayPointerCard" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="마우스 반응" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <local:SettingsHelpButton Grid.Column="1" HelpTitle="마우스 반응" HelpText="클릭 통과를 켜면 펫 아래의 앱을 클릭할 수 있습니다. 겹침 흐리기는 보이는 픽셀에 마우스가 겹칠 때 적용합니다. 불투명도 100%는 완전히 보이는 값이며, 겹칠 때 값이 기본값보다 낮아야 더 흐려집니다."/>
+                            </Grid>
+                            <ToggleSwitch
+                                x:Name="ClickThroughToggle"
+                                Header="클릭 통과"
+                                IsOn="True"
+                                Toggled="ClickThroughToggle_Toggled" />
                             <TextBlock
+                                x:Name="ClickThroughDescriptionText"
                                 Style="{StaticResource SettingsCaptionStyle}"
-                                Text="마우스가 펫의 보이는 부분과 겹칠 때 적용할 투명도입니다."
                                 TextWrapping="Wrap" />
+                            <ToggleSwitch
+                                x:Name="PointerOverlapFadeToggle"
+                                Header="클릭 통과 중 마우스가 겹치면 흐리게"
+                                Toggled="PointerOverlapFadeToggle_Toggled" />
+                            <StackPanel x:Name="PointerOverlapOpacityPanel" Spacing="6">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="56" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="겹칠 때 불투명도" />
+                                    <Slider
+                                        x:Name="PointerOverlapOpacitySlider"
+                                        Grid.Column="1"
+                                        Maximum="1"
+                                        Minimum="0.05"
+                                        SmallChange="0.05"
+                                        StepFrequency="0.05"
+                                        ValueChanged="DisplaySlider_ValueChanged" />
+                                    <TextBlock
+                                        x:Name="PointerOverlapOpacityValueText"
+                                        Grid.Column="2"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock x:Name="OverlapUnavailableText" TextWrapping="Wrap" />
                         </StackPanel>
-                    </StackPanel>
-                    <Border x:Name="DisplayApplicationDivider" Style="{StaticResource SettingsDividerStyle}" />
-                    <StackPanel x:Name="ApplicationSettingsPanel" Spacing="10">
-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="앱 실행" />
-                        <ToggleSwitch
-                            x:Name="LoginLaunchToggle"
-                            Header="로그인 시 MonglePet 자동 실행"
-                            Toggled="LoginLaunchToggle_Toggled" />
-                        <TextBlock
-                            x:Name="LoginLaunchStatusText"
-                            Style="{StaticResource SettingsCaptionStyle}"
-                            Text="Windows 시작 앱 상태를 확인하는 중입니다." />
-                        <Button
-                            x:Name="OpenStartupAppsSettingsButton"
-                            Click="OpenStartupAppsSettingsButton_Click"
-                            Content="Windows 시작 앱 설정 열기"
-                            HorizontalAlignment="Left"
-                            Visibility="Collapsed" />
-                    </StackPanel>
-                    <Border x:Name="ApplicationInfoDivider" Style="{StaticResource SettingsDividerStyle}" />
-                    <StackPanel x:Name="AppInformationPanel" Spacing="10">
-                        <StackPanel Spacing="4">
-                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="앱 정보" />
-                            <TextBlock x:Name="AppVersionText" Text="MonglePet 버전을 확인하는 중입니다." />
-                            <TextBlock
-                                Style="{StaticResource SettingsCaptionStyle}"
-                                Text="Windows 11에서 동작하는 네이티브 데스크톱 펫입니다. 설정과 활동 정보는 이 기기 안에 저장됩니다." />
-                        </StackPanel>
-                    </StackPanel>
-                    <InfoBar
-                        x:Name="DisplaySettingsInfoBar"
-                        IsClosable="True"
-                        IsOpen="False" />
+                    </Border>
                 </StackPanel>
-            </Border>
+                <Border x:Name="DisplayApplicationDivider" Style="{StaticResource SettingsDividerStyle}" />
+                <Border x:Name="ApplicationSettingsPanel" Style="{StaticResource SettingsCardStyle}">
+                    <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="앱 실행" />
+                    <ToggleSwitch
+                        x:Name="LoginLaunchToggle"
+                        Header="로그인 시 MonglePet 자동 실행"
+                        Toggled="LoginLaunchToggle_Toggled" />
+                    <TextBlock
+                        x:Name="LoginLaunchStatusText"
+                        Style="{StaticResource SettingsCaptionStyle}"
+                        Text="Windows 시작 앱 상태를 확인하는 중입니다." />
+                    <Button
+                        x:Name="OpenStartupAppsSettingsButton"
+                        Click="OpenStartupAppsSettingsButton_Click"
+                        Content="Windows 시작 앱 설정 열기"
+                        HorizontalAlignment="Left"
+                        Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="ApplicationInfoDivider" Style="{StaticResource SettingsDividerStyle}" />
+                <Border x:Name="AppInformationPanel" Style="{StaticResource SettingsCardStyle}">
+                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="4">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="앱 정보" />
+                        <TextBlock x:Name="AppVersionText" Text="MonglePet 버전을 확인하는 중입니다." />
+                        <TextBlock
+                            Style="{StaticResource SettingsCaptionStyle}"
+                            Text="Windows 11에서 동작하는 네이티브 데스크톱 펫입니다. 설정과 활동 정보는 이 기기 안에 저장됩니다." />
+                    </StackPanel>
+                    </StackPanel>
+                </Border>
+                <InfoBar
+                    x:Name="DisplaySettingsInfoBar"
+                    IsClosable="True"
+                    IsOpen="False" />
+            </StackPanel>
 
             <Border
                 x:Name="SpeechSettingsCard"
@@ -1165,11 +923,7 @@
                                             FontSize="44"
                                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                             Glyph="&#xEB55;" />
-                                        <Image
-                                            x:Name="SpeechPetPreviewImage"
-                                            Width="104"
-                                            Height="104"
-                                            Stretch="Uniform" />
+                                        <local:PetCompositionPreview x:Name="SpeechPetPreviewImage" Width="104" Height="104" />
                                     </Grid>
                                 </Grid>
                             </Border>
@@ -1262,15 +1016,16 @@
                 </StackPanel>
             </Border>
 
-            <Border
+            <StackPanel
                 x:Name="MovementSettingsCard"
-                Style="{StaticResource SettingsCardStyle}"
+                Spacing="16"
                 Visibility="Collapsed">
-                <StackPanel Spacing="14">
                     <InfoBar
                         x:Name="MovementSettingsInfoBar"
                         IsClosable="True"
                         IsOpen="False" />
+                    <Border x:Name="MovementModeCard" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="12">
                     <TextBlock x:Name="MovementModeTitleText" Style="{StaticResource BodyStrongTextBlockStyle}" Text="이동 방식" />
                     <Grid x:Name="MovementModeChoicesGrid" ColumnSpacing="10" RowSpacing="10">
                         <Grid.ColumnDefinitions>
@@ -1283,11 +1038,13 @@
                         </Grid.RowDefinitions>
                         <RadioButton
                             x:Name="FixedMovementModeRadio"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                             GroupName="MovementMode"
                             Tag="0"
                             Checked="MovementModeRadioButton_Checked">
-                            <Border MinWidth="280" Style="{StaticResource SettingsSubcardStyle}">
+                            <Border x:Name="FixedMovementModeCard" Style="{StaticResource SettingsSubcardStyle}">
                                 <StackPanel Spacing="3">
+                                    <TextBlock x:Name="FixedMovementModeSelected" Text="✓ 선택됨" Visibility="Collapsed" Foreground="{ThemeResource MongleControlAccentBrush}" FontSize="12" />
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="위치 고정" />
                                     <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="원하는 자리에 머물며 직접 드래그해 옮깁니다." />
                                 </StackPanel>
@@ -1296,11 +1053,13 @@
                         <RadioButton
                             x:Name="FreeRoamingMovementModeRadio"
                             Grid.Column="1"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                             GroupName="MovementMode"
                             Tag="2"
                             Checked="MovementModeRadioButton_Checked">
-                            <Border MinWidth="280" Style="{StaticResource SettingsSubcardStyle}">
+                            <Border x:Name="FreeRoamingMovementModeCard" Style="{StaticResource SettingsSubcardStyle}">
                                 <StackPanel Spacing="3">
+                                    <TextBlock x:Name="FreeRoamingMovementModeSelected" Text="✓ 선택됨" Visibility="Collapsed" Foreground="{ThemeResource MongleControlAccentBrush}" FontSize="12" />
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="자유 이동" />
                                     <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="화면 안을 천천히 돌아다니며 잠시 머뭅니다." />
                                 </StackPanel>
@@ -1309,11 +1068,13 @@
                         <RadioButton
                             x:Name="CursorFollowingMovementModeRadio"
                             Grid.Row="1"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                             GroupName="MovementMode"
                             Tag="1"
                             Checked="MovementModeRadioButton_Checked">
-                            <Border MinWidth="280" Style="{StaticResource SettingsSubcardStyle}">
+                            <Border x:Name="CursorFollowingMovementModeCard" Style="{StaticResource SettingsSubcardStyle}">
                                 <StackPanel Spacing="3">
+                                    <TextBlock x:Name="CursorFollowingMovementModeSelected" Text="✓ 선택됨" Visibility="Collapsed" Foreground="{ThemeResource MongleControlAccentBrush}" FontSize="12" />
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="마우스 따라가기" />
                                     <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="마우스 포인터를 일정 거리를 두고 따라갑니다." />
                                 </StackPanel>
@@ -1323,11 +1084,13 @@
                             x:Name="CursorAvoidingMovementModeRadio"
                             Grid.Row="1"
                             Grid.Column="1"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                             GroupName="MovementMode"
                             Tag="3"
                             Checked="MovementModeRadioButton_Checked">
-                            <Border MinWidth="280" Style="{StaticResource SettingsSubcardStyle}">
+                            <Border x:Name="CursorAvoidingMovementModeCard" Style="{StaticResource SettingsSubcardStyle}">
                                 <StackPanel Spacing="3">
+                                    <TextBlock x:Name="CursorAvoidingMovementModeSelected" Text="✓ 선택됨" Visibility="Collapsed" Foreground="{ThemeResource MongleControlAccentBrush}" FontSize="12" />
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="마우스 도망가기" />
                                     <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="마우스가 가까이 오면 반대 방향으로 달아납니다." />
                                 </StackPanel>
@@ -1340,6 +1103,8 @@
                             <TextBlock x:Name="MovementCurrentSummaryText" Style="{StaticResource SettingsCaptionStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+                        </StackPanel>
+                    </Border>
                     <ComboBox
                         x:Name="MovementModeComboBox"
                         Header="이동 모드"
@@ -1350,13 +1115,16 @@
                         <ComboBoxItem Content="자유 이동" Tag="FreeRoaming" />
                         <ComboBoxItem Content="마우스 도망가기" Tag="CursorAvoiding" />
                     </ComboBox>
-                    <StackPanel x:Name="FixedMovementHelpPanel" Spacing="4">
+                    <Border x:Name="FixedMovementHelpPanel" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="4">
                         <TextBlock
                             x:Name="FixedMovementHelpText"
                             Style="{StaticResource SettingsCaptionStyle}"
                             Text="펫을 직접 드래그한 위치에 그대로 둡니다." />
-                    </StackPanel>
-                    <StackPanel x:Name="MovementSensePanel" Spacing="10">
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="MovementSensePanel" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="10">
                         <TextBlock x:Name="MovementSenseTitleText" Style="{StaticResource BodyStrongTextBlockStyle}" Text="기본 이동 설정" />
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
@@ -1379,46 +1147,27 @@
                                 SmallChange="4"
                                 ValueChanged="MovementControls_Changed" />
                         </Grid>
-                    </StackPanel>
-                    <StackPanel x:Name="MovementBoundaryPanel" Spacing="10">
-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="이동 범위 · 모든 펫 공통" />
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <ComboBox
-                                x:Name="MovementBoundaryModeComboBox"
-                                Header="이동 범위"
-                                SelectionChanged="MovementControls_Changed">
-                                <ComboBoxItem Content="모든 화면" Tag="AllDisplays" />
-                                <ComboBoxItem Content="선택 모니터" Tag="SelectedDisplay" />
-                                <ComboBoxItem Content="사용자 지정" Tag="CustomArea" />
-                            </ComboBox>
-                            <ComboBox
-                                x:Name="MovementScreenComboBox"
-                                Grid.Column="1"
-                                DisplayMemberPath="DisplayName"
-                                Header="대상 모니터"
-                                SelectedValuePath="Identifier"
-                                SelectionChanged="MovementControls_Changed" />
-                        </Grid>
-                        <Grid x:Name="MovementCustomAreaPanel" ColumnSpacing="12" RowSpacing="8" Visibility="Collapsed">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <NumberBox x:Name="MovementAreaXNumberBox" Header="왼쪽 여백 (%)" Minimum="0" Maximum="99" SmallChange="5" ValueChanged="MovementControls_Changed" />
-                            <NumberBox x:Name="MovementAreaYNumberBox" Grid.Column="1" Header="아래쪽 여백 (%)" Minimum="0" Maximum="99" SmallChange="5" ValueChanged="MovementControls_Changed" />
-                            <NumberBox x:Name="MovementAreaWidthNumberBox" Grid.Row="1" Header="영역 너비 (%)" Minimum="1" Maximum="100" SmallChange="5" ValueChanged="MovementControls_Changed" />
-                            <NumberBox x:Name="MovementAreaHeightNumberBox" Grid.Row="1" Grid.Column="1" Header="영역 높이 (%)" Minimum="1" Maximum="100" SmallChange="5" ValueChanged="MovementControls_Changed" />
-                        </Grid>
-                    </StackPanel>
-                    <StackPanel x:Name="CursorFollowingOptionsPanel" Spacing="10" Visibility="Collapsed">
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="MovementBoundaryPanel" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="이 펫의 이동 범위" FontSize="18" />
+                        <TextBlock Text="선택한 펫에만 적용" Style="{StaticResource SettingsCaptionStyle}" />
+                        <TextBlock x:Name="IndividualBoundaryStatus" Text="공통 범위 적용 중 · 개별 값은 보존되며 공통 제한을 끄면 다시 사용합니다." TextWrapping="Wrap" />
+                        <local:MovementBoundaryEditor x:Name="IndividualBoundaryEditor" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="GlobalMovementBoundaryPanel" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="모든 펫 공통 이동 제한" FontSize="18" />
+                        <TextBlock Text="모든 자동 이동 펫 · 이 PC" Style="{StaticResource SettingsCaptionStyle}" />
+                        <ToggleSwitch x:Name="GlobalBoundaryToggle" Header="공통 이동 제한 사용" Toggled="GlobalBoundaryToggle_Toggled" />
+                        <TextBlock x:Name="GlobalBoundaryStatus" TextWrapping="Wrap" />
+                        <local:MovementBoundaryEditor x:Name="GlobalBoundaryEditor" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="CursorFollowingOptionsPanel" Style="{StaticResource SettingsCardStyle}" Visibility="Collapsed">
+                        <StackPanel Spacing="10">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="마우스 따라가기" />
                         <NumberBox
                             x:Name="CursorDistanceNumberBox"
@@ -1429,9 +1178,13 @@
                             ValueChanged="MovementControls_Changed" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="이동할 때 행동" />
                         <local:MovementAnimationEditor x:Name="CursorFollowingAnimationEditor" SettingsChanged="MovementAnimationEditor_SettingsChanged" />
-                        <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="마우스 포인터와 지정한 거리를 유지하며 화면 안에서 따라갑니다." />
-                    </StackPanel>
-                    <StackPanel x:Name="CursorAvoidingIdlePanel" Spacing="8" Visibility="Collapsed">
+                        <Button Content="ⓘ 따라가기 도움말" HorizontalAlignment="Left" ToolTipService.ToolTip="마우스 포인터와 지정한 거리를 유지하며 화면 안에서 따라갑니다." AutomationProperties.Name="따라가기 도움말">
+                            <Button.Flyout><Flyout><TextBlock Text="마우스 포인터와 지정한 거리를 유지하며 화면 안에서 따라갑니다." MaxWidth="360" TextWrapping="Wrap" /></Flyout></Button.Flyout>
+                        </Button>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="CursorAvoidingIdlePanel" Style="{StaticResource SettingsCardStyle}" Visibility="Collapsed">
+                        <StackPanel Spacing="8">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="평상시" />
                         <ComboBox
                             x:Name="AvoidingIdleBehaviorComboBox"
@@ -1440,8 +1193,10 @@
                             <ComboBoxItem Content="가만히 있기" Tag="Stationary" />
                             <ComboBoxItem Content="자유 이동" Tag="FreeRoaming" />
                         </ComboBox>
-                    </StackPanel>
-                    <StackPanel x:Name="FreeRoamingOptionsPanel" Spacing="10" Visibility="Collapsed">
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="FreeRoamingOptionsPanel" Style="{StaticResource SettingsCardStyle}" Visibility="Collapsed">
+                        <StackPanel Spacing="10">
                         <TextBlock x:Name="FreeRoamingSectionTitle" Style="{StaticResource BodyStrongTextBlockStyle}" Text="자유 이동" />
                         <ComboBox
                             x:Name="DwellModeComboBox"
@@ -1476,9 +1231,13 @@
                             Toggled="MovementControls_Changed" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="이동할 때 행동" />
                         <local:MovementAnimationEditor x:Name="FreeRoamingAnimationEditor" SettingsChanged="MovementAnimationEditor_SettingsChanged" />
-                        <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="창 정보를 얻을 수 없거나 전체 화면이면 현재 화면 안에서 안전한 위치를 선택합니다." />
-                    </StackPanel>
-                    <StackPanel x:Name="CursorAvoidingOptionsPanel" Spacing="10" Visibility="Collapsed">
+                        <Button Content="ⓘ 자유 이동 도움말" HorizontalAlignment="Left" ToolTipService.ToolTip="창 정보를 얻을 수 없거나 전체 화면이면 현재 화면 안에서 안전한 위치를 선택합니다." AutomationProperties.Name="자유 이동 도움말">
+                            <Button.Flyout><Flyout><TextBlock Text="창 정보를 얻을 수 없거나 전체 화면이면 현재 화면 안에서 안전한 위치를 선택합니다." MaxWidth="360" TextWrapping="Wrap" /></Flyout></Button.Flyout>
+                        </Button>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="CursorAvoidingOptionsPanel" Style="{StaticResource SettingsCardStyle}" Visibility="Collapsed">
+                        <StackPanel Spacing="10">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="마우스가 가까울 때" />
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
@@ -1504,8 +1263,10 @@
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="이동할 때 행동" />
                         <local:MovementAnimationEditor x:Name="CursorAvoidingAnimationEditor" SettingsChanged="MovementAnimationEditor_SettingsChanged" />
                         <TextBlock Style="{StaticResource SettingsCaptionStyle}" Text="안전한 거리까지 멀어지면 선택한 평상시 행동으로 돌아갑니다." />
-                    </StackPanel>
-                    <StackPanel x:Name="MovementInteractionPanel" Spacing="8">
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="MovementInteractionPanel" Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel Spacing="8">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="상호작용" />
                         <ComboBox
                             x:Name="PettingMotionComboBox"
@@ -1514,9 +1275,9 @@
                             SelectedValuePath="Id"
                             SelectionChanged="MovementControls_Changed" />
                         <TextBlock x:Name="PettingDescriptionText" Style="{StaticResource SettingsCaptionStyle}" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+                        </StackPanel>
+                    </Border>
+            </StackPanel>
 
             <Border
                 x:Name="PetLibraryCard"
@@ -1552,10 +1313,7 @@
                                         FontSize="52"
                                         Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                         Glyph="&#xEB55;" />
-                                    <Image
-                                        x:Name="CurrentPetPreviewImage"
-                                        Margin="8"
-                                        Stretch="Uniform" />
+                                    <local:PetCompositionPreview x:Name="CurrentPetPreviewImage" Margin="8" IsAnimating="True" />
                                 </Grid>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">

@@ -17,7 +17,8 @@ internal static class AppSettingsMigrator
         int sourceSchema,
         Func<Guid?, string, long?>? legacyMotionCycleMillisecondsResolver,
         Func<Guid>? settingsIdGenerator = null,
-        int? targetSchema = null)
+        int? targetSchema = null,
+        bool legacyWindowsTopOrigin = false)
     {
         int finalSchema = targetSchema ?? AppSettingsStore.CurrentSchemaVersion;
         if (finalSchema < sourceSchema || finalSchema > AppSettingsStore.CurrentSchemaVersion)
@@ -74,6 +75,22 @@ internal static class AppSettingsMigrator
                     break;
                 case 15:
                     MigrateV15ToV16(document);
+                    break;
+                case 16:
+                    if (legacyWindowsTopOrigin && document["activePetInstances"] is JsonArray instances)
+                    {
+                        foreach (JsonObject instance in instances.OfType<JsonObject>())
+                        {
+                            if (instance["overlay"] is JsonObject overlay && overlay["movementBoundary"] is JsonObject boundary &&
+                                boundary["normalizedRect"] is JsonObject rect &&
+                                rect["y"] is JsonValue yValue && yValue.TryGetValue<double>(out double y) &&
+                                rect["height"] is JsonValue hValue && hValue.TryGetValue<double>(out double height) &&
+                                double.IsFinite(y) && double.IsFinite(height) && y >= 0 && height > 0 && y + height <= 1)
+                                rect["y"] = Math.Max(0, 1 - y - height);
+                        }
+                    }
+                    document["globalMovementBoundary"] = JsonNode.Parse("""{"isEnabled":false,"boundary":{"mode":"allDisplays","screenIdentifier":null,"normalizedRect":null}}""");
+                    document["schemaVersion"] = 17;
                     break;
                 default:
                     throw new InvalidOperationException($"Unsupported settings schema: {schema}.");

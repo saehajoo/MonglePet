@@ -16,6 +16,11 @@ internal sealed class PetFrameAlphaMaskLoader : IDisposable
     private readonly SharedCache _shared;
     private bool _disposed;
 
+    public static void InvalidateDirectory(string directory)
+    {
+        lock (CacheLock) { SharedCaches.Remove(Path.GetFullPath(directory)); }
+    }
+
     public PetFrameAlphaMaskLoader(LoadedPetPackage package)
     {
         ArgumentNullException.ThrowIfNull(package);
@@ -64,7 +69,8 @@ internal sealed class PetFrameAlphaMaskLoader : IDisposable
             _shared.ReferenceCount--;
             if (_shared.ReferenceCount == 0)
             {
-                SharedCaches.Remove(_cacheKey);
+                if (SharedCaches.TryGetValue(_cacheKey, out SharedCache? current) && ReferenceEquals(current, _shared))
+                    SharedCaches.Remove(_cacheKey);
                 _shared.Dispose();
             }
         }
@@ -165,7 +171,10 @@ internal sealed class PetFrameAlphaMaskLoader : IDisposable
                     key.X,
                     key.Y,
                     key.Width,
-                    key.Height);
+                    key.Height,
+                    maximumDimension: Math.Max(key.Width, key.Height));
+                PetFrameAlphaMask mask = await Task.Run(async () =>
+                {
                 StorageFile file = await StorageFile.GetFileFromPathAsync(atlas.FilePath);
                 using IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.Read);
                 BitmapDecoder decoder = await BitmapDecoder.CreateAsync(stream);
@@ -188,12 +197,16 @@ internal sealed class PetFrameAlphaMaskLoader : IDisposable
                     transform,
                     ExifOrientationMode.IgnoreExifOrientation,
                     ColorManagementMode.DoNotColorManage);
-                PetFrameAlphaMask mask = PetFrameAlphaMask.FromRgba8(
+                return PetFrameAlphaMask.FromRgba8(
                     region.CropWidth,
                     region.CropHeight,
                     provider.DetachPixelData());
+                });
                 if (!_disposed)
                 {
+                    while (_cache.Count > 0 && (_cache.Count >= 256 ||
+                        _cache.Values.Sum(value => (long)value.Width * value.Height) + (long)mask.Width * mask.Height > 64 * 1024 * 1024))
+                        _cache.Remove(_cache.Keys.First());
                     _cache[key] = mask;
                     Status = $"알파 마스크 준비 {region.CropWidth}×{region.CropHeight}";
                     StateChanged?.Invoke(this, EventArgs.Empty);

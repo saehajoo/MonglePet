@@ -15,6 +15,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -29,6 +30,12 @@
             MainPage.xaml rather than here so you can use Page features such as
             navigation events and the Loaded lifecycle.
         -->
-        <Frame x:Name="RootFrame" Grid.Row="1" />
+        <Border x:Name="QaBanner" Grid.Row="1" Visibility="Collapsed" Padding="16,8"
+                Background="{ThemeResource MongleControlAccentBrush}" BorderThickness="0,0,0,1"
+                BorderBrush="{ThemeResource MongleControlAccentBrush}">
+            <TextBlock Text="격리 QA · 복사본 데이터 사용 중 — 설정과 펫 데이터는 QA 복사본에 저장됩니다."
+                       TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource MongleControlAccentGlyphBrush}" />
+        </Border>
+        <Frame x:Name="RootFrame" Grid.Row="2" />
     </Grid>
 </Window>
