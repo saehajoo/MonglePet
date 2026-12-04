@@ -198,6 +198,91 @@ final class PetSharedRuntimeResourcesTests: XCTestCase {
         )
     }
 
+    func testPreviewReusesRuntimeResourcesWithoutReloading() async throws {
+        let item = try Self.sampleItem()
+        let cache = PetPresentationResourceCache()
+        let runtime = try cache.resources(for: item)
+        let preview = try await cache.previewResources(for: item)
+        XCTAssertTrue(runtime === preview)
+        XCTAssertEqual(cache.resourceLoadCount, 1)
+    }
+
+    func testConcurrentPreviewLoadsShareResources() async throws {
+        let item = try Self.sampleItem()
+        let cache = PetPresentationResourceCache()
+        async let first = cache.previewResources(for: item)
+        async let second = cache.previewResources(for: item)
+        let (a, b) = try await (first, second)
+        XCTAssertTrue(a === b)
+        XCTAssertEqual(cache.resourceLoadCount, 1)
+        XCTAssertEqual(a.atlases.count, item.installedPackage?.package.atlases.count)
+    }
+
+    func testPreviewInvalidationReloadsEditedResources() async throws {
+        let item = try Self.sampleItem()
+        let cache = PetPresentationResourceCache()
+        let first = try await cache.previewResources(for: item)
+        cache.invalidate(item.selection)
+        let next = try await cache.previewResources(for: item)
+        XCTAssertFalse(first === next)
+        XCTAssertEqual(cache.resourceLoadCount, 2)
+    }
+
+    func testPreviewShellDoesNotLoadBuiltInImage() {
+        let view = PetOverlayView(previewPlaceholder: ())
+        XCTAssertNil(view.layer?.contents)
+        XCTAssertNil(view.displayedAtlasID)
+    }
+
+    func testHiddenPreviewLoadsFirstFrameWithoutKeepingTimerAlive() async throws {
+        let item = try Self.sampleItem()
+        let scheduler = PreviewTestScheduler()
+        let coordinator = PetAnimationPreviewView.Coordinator(scheduler: scheduler)
+        let view = PetOverlayView(previewPlaceholder: ())
+        let displayed = expectation(description: "Preview first frame")
+        view.onDisplayedFrameChange = { displayed.fulfill() }
+        coordinator.attach(to: view)
+        defer { coordinator.stop() }
+        coordinator.update(item: item, motionID: item.definition.defaultMotionID,
+                           playsAnimation: true, cache: PetPresentationResourceCache(), view: view)
+        await fulfillment(of: [displayed], timeout: 3)
+        XCTAssertNotNil(view.displayedAtlasID)
+        XCTAssertNil(scheduler.action, "A preview without a visible window must not keep a frame timer")
+    }
+
+    func testPreviewCoordinatorReloadsInvalidatedImageWithUnchangedDefinition() async throws {
+        let item = try Self.sampleItem()
+        let cache = PetPresentationResourceCache()
+        let coordinator = PetAnimationPreviewView.Coordinator()
+        let view = PetOverlayView(previewPlaceholder: ())
+        coordinator.attach(to: view)
+        defer { coordinator.stop() }
+        let first = expectation(description: "First preview")
+        view.onDisplayedFrameChange = { first.fulfill() }
+        coordinator.update(item: item, motionID: item.definition.defaultMotionID,
+                           playsAnimation: false, cache: cache, view: view)
+        await fulfillment(of: [first], timeout: 3)
+        cache.invalidate(item.selection)
+        let refreshed = expectation(description: "Refreshed preview")
+        view.onDisplayedFrameChange = { refreshed.fulfill() }
+        coordinator.update(item: item, motionID: item.definition.defaultMotionID,
+                           playsAnimation: false, cache: cache, view: view)
+        await fulfillment(of: [refreshed], timeout: 3)
+        XCTAssertEqual(cache.resourceLoadCount, 2)
+    }
+
+    private static func sampleItem() throws -> PetLibraryItem {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("shared/Samples/ReadOnlySample.monglepet")
+        let package = try PetPackageLoader().loadPackage(at: root)
+        let installed = InstalledPetPackage(installationID: UUID(), rootURL: root, package: package)
+        return PetLibraryItem(selection: .installed(installed.installationID), metadata: package.metadata,
+                              previewURL: package.previewURL, definition: package.definition,
+                              installedPackage: installed)
+    }
+
+
     private static func makeImage(width: Int, height: Int) throws -> CGImage {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let context = try XCTUnwrap(
@@ -215,4 +300,11 @@ final class PetSharedRuntimeResourcesTests: XCTestCase {
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         return try XCTUnwrap(context.makeImage())
     }
+}
+
+@MainActor
+private final class PreviewTestScheduler: FrameScheduling {
+    var action: (() -> Void)?
+    func schedule(after delay: Duration, action: @escaping () -> Void) { self.action = action }
+    func cancel() { action = nil }
 }

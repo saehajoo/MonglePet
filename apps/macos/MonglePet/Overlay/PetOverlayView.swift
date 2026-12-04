@@ -1,7 +1,6 @@
 import AppKit
 
-@MainActor
-struct PetAtlasImage {
+nonisolated struct PetAtlasImage: Sendable {
     let id: String
     let image: CGImage
     let pixelSize: PixelSize
@@ -12,6 +11,7 @@ final class PetOverlayView: NSView {
     var onDragBegan: (() -> Void)?
     var onDragEnded: ((Bool) -> Void)?
     var onDisplayedFrameChange: (() -> Void)?
+    var onPreviewVisibilityChange: (() -> Void)?
     var allowsWindowDragging = true
 
     private var resources: PetPresentationResources
@@ -21,6 +21,21 @@ final class PetOverlayView: NSView {
 
     var atlasPixelSize: PixelSize {
         atlases.values.first?.pixelSize ?? PixelSize(width: 1, height: 1)
+    }
+
+    /// Empty preview shell: do not decode the built-in pet just to show another pet.
+    init(previewPlaceholder: Void) {
+        resources = PetPresentationResources(atlases: [])
+        atlases = [:]
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.clear.cgColor
+        layer?.contentsGravity = .resizeAspect
+        layer?.magnificationFilter = .linear
+        layer?.minificationFilter = .linear
+        setAccessibilityElement(true)
+        setAccessibilityRole(.image)
+        setAccessibilityLabel("미리보기 준비 중")
     }
 
     init?(atlasID: String, image: NSImage) {
@@ -83,6 +98,21 @@ final class PetOverlayView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        onPreviewVisibilityChange?()
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        onPreviewVisibilityChange?()
+    }
+
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        onPreviewVisibilityChange?()
     }
 
     func setPixelArtRendering(_ isEnabled: Bool) {
@@ -167,7 +197,8 @@ final class PetOverlayView: NSView {
 
         return alphaMask.containsVisiblePixel(
             normalizedX: normalizedPoint.x,
-            normalizedY: normalizedPoint.y
+            // NSView is bottom-origin; decoded image mask rows are top-origin.
+            normalizedY: 1 - normalizedPoint.y
         )
     }
 
@@ -196,7 +227,7 @@ final class PetOverlayView: NSView {
         let minimumY = (Double(bounds.height) - displayedHeight) / 2
         return NSRect(
             x: minimumX + maskBounds.minX * displayedWidth,
-            y: minimumY + maskBounds.minY * displayedHeight,
+            y: minimumY + (1 - maskBounds.maxY) * displayedHeight,
             width: maskBounds.width * displayedWidth,
             height: maskBounds.height * displayedHeight
         )

@@ -176,6 +176,26 @@ final class PetPointerOverlapTests: XCTestCase {
     }
 
     @MainActor
+    func testVerticalMaskCoordinatesAndSpeechBoundsUseViewOrigin() throws {
+        // CGContext rectangle is in bottom-origin coordinates. The opaque
+        // bottom half must hit below center, not in the transparent top half.
+        let atlas = try makeImage(width: 4, height: 4, opaqueRects: [
+            CGRect(x: 0, y: 0, width: 4, height: 2)
+        ])
+        let view = try XCTUnwrap(PetOverlayView(
+            atlasID: "atlas", image: NSImage(cgImage: atlas, size: NSSize(width: 4, height: 4))
+        ))
+        view.frame = NSRect(x: 0, y: 0, width: 200, height: 300)
+        XCTAssertTrue(view.display(MotionFrame(
+            atlasID: "atlas", sourceRect: PixelRect(x: 0, y: 0, width: 4, height: 4), duration: .milliseconds(100)
+        )))
+        XCTAssertTrue(view.containsVisibleContent(at: NSPoint(x: 100, y: 75)))
+        XCTAssertFalse(view.containsVisibleContent(at: NSPoint(x: 100, y: 225)))
+        XCTAssertFalse(view.containsVisibleContent(at: NSPoint(x: 100, y: 25)))
+        XCTAssertEqual(view.visibleContentBounds(), NSRect(x: 0, y: 50, width: 200, height: 100))
+    }
+
+    @MainActor
     func testLifecycleMonitorsOnlyWhenEnabledAndRestoresBaseOpacity() {
         let scheduler = TestPointerOverlapScheduler()
         var isOverlapping = false
@@ -219,9 +239,17 @@ final class PetPointerOverlapTests: XCTestCase {
 
         lifecycle.setReduceMotion(true)
 
-        XCTAssertFalse(lifecycle.isMonitoring)
-        XCTAssertNil(scheduler.action)
+        XCTAssertTrue(lifecycle.isMonitoring)
+        XCTAssertNotNil(scheduler.action)
+        XCTAssertEqual(applied.map(\.opacity), [0.8, 0.2])
+        isOverlapping = false
+        scheduler.fire()
         XCTAssertEqual(applied.map(\.opacity), [0.8, 0.2, 0.8])
+        XCTAssertEqual(applied.last?.animated, false)
+        isOverlapping = true
+        scheduler.fire()
+        XCTAssertEqual(applied.last?.opacity, 0.2)
+        XCTAssertEqual(applied.last?.animated, false)
 
         lifecycle.setReduceMotion(false)
 

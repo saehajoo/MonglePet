@@ -28,7 +28,6 @@ struct MovementSettingsView: View {
     @ObservedObject var settingsSession: AppSettingsSession
     let petDefinition: PetDefinition
     let content: MovementSettingsContent
-    @State private var displayOptions: [PetMovementDisplayOption] = []
 
     var body: some View {
         Form {
@@ -59,9 +58,7 @@ struct MovementSettingsView: View {
                 }
                 .accessibilityIdentifier("monglepet.settings.movementMode")
 
-                Text(modeDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                SettingsHelp("이동 방식 안내", message: modeDescription)
 
                 movementSummaryCard
             }
@@ -94,13 +91,28 @@ struct MovementSettingsView: View {
                         accessibilityIdentifier:
                             "monglepet.settings.movementStopRadius"
                     )
-                    Text("목표에 가까워졌을 때 움직임을 멈추는 범위입니다. 흔들림이 보일 때만 조절해 주세요.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    SettingsHelp("정지 반경 안내", message: "목표에 가까워졌을 때 움직임을 멈추는 범위입니다. 흔들림이 보일 때만 조절해 주세요.")
                 }
 
-                movementBoundarySection
             }
+
+            if movement.mode != .fixed {
+                Section("이 펫의 이동 범위") {
+                    if usesGlobalBoundary {
+                        Label("공통 범위 적용 중", systemImage: "globe")
+                        Text("개별 범위는 보존되어 있습니다. 공통 이동 제한을 끄면 다시 사용합니다.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        MovementBoundaryEditor(
+                            saved: settingsSession.settings.overlay.movementBoundary,
+                            identifier: "monglepet.settings.individualBoundary",
+                            apply: { settingsSession.setMovementBoundary($0) }
+                        )
+                        .id(settingsSession.settings.selectedPetInstanceID)
+                    }
+                }
+            }
+            globalMovementBoundarySection
 
             switch movement.mode {
             case .fixed:
@@ -125,9 +137,7 @@ struct MovementSettingsView: View {
                         accessibilityIdentifier: "monglepet.settings.cursorDistance"
                     )
 
-                    Text("마우스 포인터와 지정한 거리를 유지하며 화면 안에서 따라갑니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    SettingsHelp("마우스와 거리 안내", message: "마우스 포인터와 지정한 거리를 유지하며 화면 안에서 따라갑니다.")
                 }
 
                 movementBehaviorSection(
@@ -152,9 +162,7 @@ struct MovementSettingsView: View {
                         "monglepet.settings.prefersFrontmostWindow"
                     )
 
-                    Text("창 정보를 얻을 수 없거나 전체 화면이면 현재 화면 안에서 안전한 위치를 선택합니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    SettingsHelp("앱 창 근처 이동 안내", message: "창 정보를 얻을 수 없거나 전체 화면이면 현재 화면 안에서 안전한 위치를 선택합니다.")
                 }
 
                 movementBehaviorSection(
@@ -227,9 +235,7 @@ struct MovementSettingsView: View {
                             "monglepet.settings.cursorAvoidingSpeed"
                     )
 
-                    Text("마우스가 감지 범위에 들어오면 안전한 거리까지 반대 방향으로 이동합니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    SettingsHelp("마우스 감지 거리 안내", message: "마우스가 감지 범위에 들어오면 안전한 거리까지 반대 방향으로 이동합니다.")
                 }
 
                 Section("이동할 때 행동") {
@@ -284,23 +290,13 @@ struct MovementSettingsView: View {
 
             if content == .movement {
                 Section {
-                    Text("이동 방식은 현재 펫에 저장되고 이동 범위는 이 Mac의 모든 펫에 공통으로 적용됩니다. 마우스 위치와 앱 창 위치는 저장하지 않습니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    SettingsHelp("이동 설정 저장 안내", message: "이동 방식·속도·행동과 개별 범위는 펫마다 저장됩니다. ‘공통 이동 제한 사용’을 켜면 공통 범위를 우선합니다. 고정 모드와 직접 드래그에는 범위 제한이 적용되지 않습니다. 마우스 위치와 앱 창 위치는 저장하지 않습니다.")
                 }
             }
         }
         .formStyle(.grouped)
         .disabled(!settingsSession.isWritingEnabled)
         .accessibilityIdentifier("monglepet.settings.movementRoot")
-        .onAppear(perform: reloadDisplayOptions)
-        .onReceive(
-            NotificationCenter.default.publisher(
-                for: NSApplication.didChangeScreenParametersNotification
-            )
-        ) { _ in
-            reloadDisplayOptions()
-        }
     }
 
     private var stationaryBehaviorSection: some View {
@@ -367,7 +363,46 @@ struct MovementSettingsView: View {
     }
 
     private var movementBoundary: MovementBoundarySettings {
-        settingsSession.settings.overlay.movementBoundary
+        settingsSession.settings.globalMovementBoundary.effectiveBoundary(
+            for: settingsSession.settings.overlay.movementBoundary
+        )
+    }
+
+    private var usesGlobalBoundary: Bool {
+        settingsSession.settings.globalMovementBoundary.isEnabled
+    }
+
+    private var globalMovementBoundarySection: some View {
+        Section("모든 펫 공통 이동 제한 · 이 Mac") {
+            Toggle("공통 이동 제한 사용", isOn: Binding(
+                get: { usesGlobalBoundary },
+                set: { enabled in
+                    settingsSession.setGlobalMovementBoundary(
+                        GlobalMovementBoundarySettings(
+                            isEnabled: enabled,
+                            boundary: settingsSession.settings.globalMovementBoundary.boundary
+                        )
+                    )
+                }
+            ))
+            .accessibilityIdentifier("monglepet.settings.globalMovementBoundary")
+            if movement.mode == .fixed {
+                Text("현재 펫은 위치 고정이므로 적용되지 않습니다. 다른 자동 이동 펫에는 적용됩니다.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            SettingsHelp("공통 이동 제한", message: "켜면 새로 추가한 펫을 포함해 자동으로 움직이는 모든 펫이 이 범위를 사용합니다. 개별 범위는 보존되고 끄면 다시 적용됩니다. 이동 방식·속도·행동은 펫마다 유지합니다.")
+            if usesGlobalBoundary {
+                MovementBoundaryEditor(
+                    saved: settingsSession.settings.globalMovementBoundary.boundary,
+                    identifier: "monglepet.settings.commonBoundary",
+                    apply: {
+                        settingsSession.setGlobalMovementBoundary(
+                            GlobalMovementBoundarySettings(isEnabled: true, boundary: $0)
+                        )
+                    }
+                )
+            }
+        }
     }
 
     private var movementSummaryCard: some View {
@@ -444,90 +479,6 @@ struct MovementSettingsView: View {
             Text("공통 행동 하나를 쓰거나 이동 방향마다 다른 행동을 지정할 수 있습니다.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-        }
-    }
-
-    @ViewBuilder
-    private var movementBoundarySection: some View {
-        Section {
-            Picker("이동 범위", selection: movementBoundaryModeBinding) {
-                Text("모든 화면").tag(MovementBoundaryMode.allDisplays)
-                Text("선택 모니터").tag(MovementBoundaryMode.selectedDisplay)
-                Text("사용자 지정").tag(MovementBoundaryMode.customArea)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("monglepet.settings.movementBoundaryMode")
-
-            if movementBoundary.mode != .allDisplays {
-                if displayOptions.isEmpty {
-                    Text("사용 가능한 모니터를 찾을 수 없어 모든 화면을 사용합니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Picker(
-                        "대상 모니터",
-                        selection: movementBoundaryDisplayBinding
-                    ) {
-                        ForEach(displayOptions) { option in
-                            Text(option.name).tag(option.id)
-                        }
-                        if let missingIdentifier =
-                            missingBoundaryScreenIdentifier {
-                            Text("연결되지 않은 모니터")
-                                .tag(missingIdentifier)
-                        }
-                    }
-                    .accessibilityIdentifier(
-                        "monglepet.settings.movementBoundaryDisplay"
-                    )
-                }
-            }
-
-            if movementBoundary.mode == .customArea {
-                let rect = movementBoundary.normalizedRect ?? .recommended
-                percentageSlider(
-                    title: "왼쪽 여백",
-                    value: customAreaXBinding,
-                    range: 0...max(0, 1 - rect.width),
-                    accessibilityIdentifier:
-                        "monglepet.settings.movementBoundaryX"
-                )
-                percentageSlider(
-                    title: "아래쪽 여백",
-                    value: customAreaYBinding,
-                    range: 0...max(0, 1 - rect.height),
-                    accessibilityIdentifier:
-                        "monglepet.settings.movementBoundaryY"
-                )
-                percentageSlider(
-                    title: "영역 너비",
-                    value: customAreaWidthBinding,
-                    range: min(0.05, 1 - rect.x)...(1 - rect.x),
-                    accessibilityIdentifier:
-                        "monglepet.settings.movementBoundaryWidth"
-                )
-                percentageSlider(
-                    title: "영역 높이",
-                    value: customAreaHeightBinding,
-                    range: min(0.05, 1 - rect.y)...(1 - rect.y),
-                    accessibilityIdentifier:
-                        "monglepet.settings.movementBoundaryHeight"
-                )
-            }
-
-            Text(boundaryDescription)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            HStack(spacing: 8) {
-                Text("이동 범위")
-                Text("모든 펫 공통")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(.quaternary, in: Capsule())
-            }
         }
     }
 
@@ -615,70 +566,6 @@ struct MovementSettingsView: View {
         )
     }
 
-    private var movementBoundaryModeBinding: Binding<MovementBoundaryMode> {
-        Binding(
-            get: { movementBoundary.mode },
-            set: { mode in
-                let selectedScreenIdentifier =
-                    validBoundaryScreenIdentifier
-                        ?? displayOptions.first?.id
-                guard mode == .allDisplays
-                    || selectedScreenIdentifier != nil else {
-                    return
-                }
-                settingsSession.setMovementBoundary(
-                    MovementBoundarySettings(
-                        mode: mode,
-                        screenIdentifier: selectedScreenIdentifier,
-                        normalizedRect: mode == .customArea
-                            ? movementBoundary.normalizedRect ?? .recommended
-                            : movementBoundary.normalizedRect
-                    )
-                )
-            }
-        )
-    }
-
-    private var movementBoundaryDisplayBinding: Binding<String> {
-        Binding(
-            get: {
-                movementBoundary.screenIdentifier
-                    ?? displayOptions.first?.id
-                    ?? ""
-            },
-            set: { screenIdentifier in
-                guard !screenIdentifier.isEmpty else {
-                    return
-                }
-                settingsSession.setMovementBoundary(
-                    MovementBoundarySettings(
-                        mode: movementBoundary.mode,
-                        screenIdentifier: screenIdentifier,
-                        normalizedRect: movementBoundary.mode == .customArea
-                            ? movementBoundary.normalizedRect ?? .recommended
-                            : movementBoundary.normalizedRect
-                    )
-                )
-            }
-        )
-    }
-
-    private var customAreaXBinding: Binding<Double> {
-        customAreaBinding(.x)
-    }
-
-    private var customAreaYBinding: Binding<Double> {
-        customAreaBinding(.y)
-    }
-
-    private var customAreaWidthBinding: Binding<Double> {
-        customAreaBinding(.width)
-    }
-
-    private var customAreaHeightBinding: Binding<Double> {
-        customAreaBinding(.height)
-    }
-
     private var movementSpeedBinding: Binding<Double> {
         Binding(
             get: { movement.speed },
@@ -759,40 +646,6 @@ struct MovementSettingsView: View {
         case .cursorAvoiding:
             "평상시에는 선택한 행동을 하다가 마우스가 가까워지면 반대 방향으로 도망갑니다."
         }
-    }
-
-    private var boundaryDescription: String {
-        switch movementBoundary.mode {
-        case .allDisplays:
-            "연결된 모든 모니터 안에서 이동합니다."
-        case .selectedDisplay:
-            missingBoundaryScreenIdentifier == nil
-                ? "선택한 모니터 안에서만 이동합니다."
-                : "저장된 모니터가 연결되지 않아 현재는 모든 화면을 사용합니다."
-        case .customArea:
-            missingBoundaryScreenIdentifier == nil
-                ? "선택한 모니터의 지정 영역 안에서만 이동합니다."
-                : "저장된 모니터가 연결되지 않아 현재는 모든 화면을 사용합니다."
-        }
-    }
-
-    private var validBoundaryScreenIdentifier: String? {
-        guard
-            let screenIdentifier = movementBoundary.screenIdentifier,
-            displayOptions.contains(where: { $0.id == screenIdentifier })
-        else {
-            return nil
-        }
-        return screenIdentifier
-    }
-
-    private var missingBoundaryScreenIdentifier: String? {
-        guard let screenIdentifier = movementBoundary.screenIdentifier,
-              !displayOptions.contains(where: { $0.id == screenIdentifier })
-        else {
-            return nil
-        }
-        return screenIdentifier
     }
 
     @ViewBuilder
@@ -1040,27 +893,6 @@ struct MovementSettingsView: View {
         case .cursorFollowing: "cursorFollowing"
         case .freeRoaming: "freeRoaming"
         case .cursorAvoiding: "cursorAvoiding"
-        }
-    }
-
-    private func percentageSlider(
-        title: String,
-        value: Binding<Double>,
-        range: ClosedRange<Double>,
-        accessibilityIdentifier: String
-    ) -> some View {
-        HStack {
-            Text(title)
-            Slider(
-                value: value,
-                in: range,
-                step: 0.05,
-                onEditingChanged: persistSliderWhenEditingEnds
-            )
-            .accessibilityIdentifier(accessibilityIdentifier)
-            Text("\(Int((value.wrappedValue * 100).rounded()))%")
-                .monospacedDigit()
-                .frame(width: 48, alignment: .trailing)
         }
     }
 
@@ -1326,77 +1158,6 @@ struct MovementSettingsView: View {
         }
     }
 
-    private func customAreaBinding(
-        _ field: CustomAreaField
-    ) -> Binding<Double> {
-        Binding(
-            get: {
-                let rect = movementBoundary.normalizedRect ?? .recommended
-                return switch field {
-                case .x:
-                    rect.x
-                case .y:
-                    rect.y
-                case .width:
-                    rect.width
-                case .height:
-                    rect.height
-                }
-            },
-            set: { newValue in
-                let current = movementBoundary.normalizedRect ?? .recommended
-                let rect: NormalizedMovementRect
-                switch field {
-                case .x:
-                    rect = NormalizedMovementRect(
-                        x: min(max(newValue, 0), 1 - current.width),
-                        y: current.y,
-                        width: current.width,
-                        height: current.height
-                    )
-                case .y:
-                    rect = NormalizedMovementRect(
-                        x: current.x,
-                        y: min(max(newValue, 0), 1 - current.height),
-                        width: current.width,
-                        height: current.height
-                    )
-                case .width:
-                    rect = NormalizedMovementRect(
-                        x: current.x,
-                        y: current.y,
-                        width: min(max(newValue, 0.01), 1 - current.x),
-                        height: current.height
-                    )
-                case .height:
-                    rect = NormalizedMovementRect(
-                        x: current.x,
-                        y: current.y,
-                        width: current.width,
-                        height: min(max(newValue, 0.01), 1 - current.y)
-                    )
-                }
-                guard let screenIdentifier =
-                    movementBoundary.screenIdentifier
-                        ?? displayOptions.first?.id else {
-                    return
-                }
-                settingsSession.setMovementBoundary(
-                    MovementBoundarySettings(
-                        mode: .customArea,
-                        screenIdentifier: screenIdentifier,
-                        normalizedRect: rect
-                    ),
-                    persist: false
-                )
-            }
-        )
-    }
-
-    private func reloadDisplayOptions() {
-        displayOptions = AppKitDisplayLayoutReader.currentDisplayOptions()
-    }
-
     private func apply(
         _ edit: MovementEdit,
         persist: Bool = true
@@ -1579,11 +1340,4 @@ private enum MovementEdit {
     case cursorAvoidingDetectionDistance(Double)
     case cursorAvoidingSpeed(Double)
     case cursorAvoidingAnimation(MovementAnimationSettings)
-}
-
-private enum CustomAreaField {
-    case x
-    case y
-    case width
-    case height
 }

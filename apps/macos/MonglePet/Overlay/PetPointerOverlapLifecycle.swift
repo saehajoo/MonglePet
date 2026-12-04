@@ -145,7 +145,6 @@ final class PetPointerOverlapLifecycle {
             && settings.pointerOverlapFadeEnabled
             && isAwake
             && !isSystemSuspended
-            && !shouldReduceMotion
     }
 
     private var shouldMonitorPetting: Bool {
@@ -208,6 +207,7 @@ final class PetPointerOverlapLifecycle {
     private func updateOpacity(isOverlapping: Bool) {
         let shouldAnimate = lastOverlapState != nil
             && lastOverlapState != isOverlapping
+            && !shouldReduceMotion
         lastOverlapState = isOverlapping
         let targetOpacity = isOverlapping
             ? min(settings.opacity, settings.pointerOverlapOpacity)

@@ -423,6 +423,7 @@ nonisolated enum BuiltInBehaviorPresets {
         }
         var migrated = profileChanged
             ? AppSettings(
+                globalMovementBoundary: settings.globalMovementBoundary,
                 selectedPetInstanceID: settings.selectedPetInstanceID,
                 activePetInstances: settings.activePetInstances,
                 petBehaviorProfiles: profiles

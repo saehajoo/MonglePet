@@ -405,7 +405,7 @@ struct PetSpeechBubbleContentView: View {
     }
 }
 
-private struct SpeechBubbleContainerShape: Shape {
+nonisolated private struct SpeechBubbleContainerShape: Shape {
     let cornerRadius: Double
     let showsTail: Bool
     let tailEdge: PetSpeechBubbleTailEdge

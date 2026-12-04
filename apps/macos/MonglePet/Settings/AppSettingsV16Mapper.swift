@@ -68,7 +68,7 @@ nonisolated enum AppSettingsV16Mapper {
             }
         )
         return StoredAppSettingsV16(
-            schemaVersion: AppSettingsLimits.schemaVersion,
+            schemaVersion: 16,
             selectedPetInstanceID: legacy.selectedPetInstanceID,
             activePetInstances: legacy.activePetInstances,
             behaviorProfiles: legacy.behaviorProfiles.compactMap {

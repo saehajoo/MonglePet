@@ -2903,7 +2903,7 @@ private struct RecommendedProfileSummaryView: View {
             }
 
             Label(
-                "화면 위치·모니터·모든 펫 공통 이동 범위·깨움 상태·로그인 실행은 기기 전용 값이라 이 패키지에 포함되지 않습니다.",
+                "화면 위치·모니터·펫별 및 공통 이동 범위·깨움 상태·로그인 실행은 기기 전용 값이라 이 패키지에 포함되지 않습니다.",
                 systemImage: "desktopcomputer"
             )
             .font(.caption)

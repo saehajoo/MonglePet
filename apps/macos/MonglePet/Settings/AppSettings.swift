@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum AppSettingsLimits {
-    static let schemaVersion = 16
+    static let schemaVersion = 17
     static let maximumFileSize = 5 * 1_024 * 1_024
     /// Corrupt-file defense only; this is not a product-facing pet limit.
     static let maximumStoredPetInstances = 10_000
@@ -128,6 +128,19 @@ nonisolated struct MovementBoundarySettings: Equatable, Sendable {
             return hasValidScreenIdentifier
                 && normalizedRect?.isValid == true
         }
+    }
+}
+
+nonisolated struct GlobalMovementBoundarySettings: Equatable, Sendable {
+    let isEnabled: Bool
+    let boundary: MovementBoundarySettings
+
+    static let `default` = GlobalMovementBoundarySettings(
+        isEnabled: false, boundary: .default
+    )
+
+    func effectiveBoundary(for individual: MovementBoundarySettings) -> MovementBoundarySettings {
+        isEnabled ? boundary : individual
     }
 }
 
@@ -992,6 +1005,7 @@ nonisolated struct PetBehaviorProfileSettings:
 }
 
 nonisolated struct AppSettings: Equatable, Sendable {
+    let globalMovementBoundary: GlobalMovementBoundarySettings
     let selectedPetInstanceID: UUID
     let activePetInstances: [PetInstanceSettings]
     let petBehaviorProfiles: [PetBehaviorProfileSettings]
@@ -1005,10 +1019,12 @@ nonisolated struct AppSettings: Equatable, Sendable {
     let behaviorProfiles: [BehaviorProfile]
 
     init(
+        globalMovementBoundary: GlobalMovementBoundarySettings = .default,
         selectedPetInstanceID: UUID,
         activePetInstances: [PetInstanceSettings],
         petBehaviorProfiles: [PetBehaviorProfileSettings]
     ) {
+        self.globalMovementBoundary = globalMovementBoundary
         self.selectedPetInstanceID = selectedPetInstanceID
         self.activePetInstances = activePetInstances
         self.petBehaviorProfiles = petBehaviorProfiles
@@ -1177,6 +1193,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             return self
         }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: instanceID,
             activePetInstances: activePetInstances,
             petBehaviorProfiles: petBehaviorProfiles
@@ -1230,6 +1247,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             displayOrder: activePetInstances.count
         )
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: instanceID,
             activePetInstances: activePetInstances + [newInstance],
             petBehaviorProfiles: petBehaviorProfiles + [
@@ -1282,6 +1300,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
 
         guard instances != activePetInstances else { return self }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: instances,
             petBehaviorProfiles: profiles
@@ -1322,6 +1341,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
                 || referencedProfileIDs.contains($0.profileID)
         }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedID,
             activePetInstances: remainingInstances,
             petBehaviorProfiles: remainingProfiles
@@ -1359,6 +1379,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             )
         )
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: instanceID,
             activePetInstances: instances,
             petBehaviorProfiles: profiles
@@ -1406,6 +1427,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             Self.replacing(instance, displayOrder: index)
         }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: reordered,
             petBehaviorProfiles: petBehaviorProfiles
@@ -1419,6 +1441,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             return nil
         }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: instanceID,
             activePetInstances: activePetInstances,
             petBehaviorProfiles: petBehaviorProfiles
@@ -1459,6 +1482,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             )
         }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: instances,
             petBehaviorProfiles: profiles
@@ -1485,6 +1509,15 @@ nonisolated struct AppSettings: Equatable, Sendable {
 
     func replacingSelectedOverlay(_ overlay: OverlaySettings) -> AppSettings {
         replacingOverlay(overlay, for: selectedPetInstanceID)
+    }
+
+    func replacingGlobalMovementBoundary(_ value: GlobalMovementBoundarySettings) -> AppSettings {
+        AppSettings(
+            globalMovementBoundary: value,
+            selectedPetInstanceID: selectedPetInstanceID,
+            activePetInstances: activePetInstances,
+            petBehaviorProfiles: petBehaviorProfiles
+        )
     }
 
     func replacingOverlay(
@@ -1541,6 +1574,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             behaviorProfileID: profileID
         )
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: instances,
             petBehaviorProfiles: profiles
@@ -1555,6 +1589,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
             $0.profile.petKey != key || referencedIDs.contains($0.profileID)
         }
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: activePetInstances,
             petBehaviorProfiles: profiles
@@ -1575,6 +1610,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
         }
         guard !affectedIndices.isEmpty else {
             return AppSettings(
+                globalMovementBoundary: globalMovementBoundary,
                 selectedPetInstanceID: selectedPetInstanceID,
                 activePetInstances: activePetInstances,
                 petBehaviorProfiles: profiles
@@ -1624,6 +1660,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
         }
 
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: instances,
             petBehaviorProfiles: profiles
@@ -1651,6 +1688,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
         var instances = activePetInstances
         instances[index] = transform(instances[index])
         return AppSettings(
+            globalMovementBoundary: globalMovementBoundary,
             selectedPetInstanceID: selectedPetInstanceID,
             activePetInstances: instances,
             petBehaviorProfiles: petBehaviorProfiles

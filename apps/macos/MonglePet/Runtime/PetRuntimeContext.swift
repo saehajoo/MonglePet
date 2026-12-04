@@ -252,6 +252,7 @@ final class PetRuntimeContext: PetRuntimeContextType {
             return
         }
         currentSettings = settings
+        petWindowController.globalMovementBoundary = settings.globalMovementBoundary
         movementBehaviorRuntime.updateSequences(settings.sequences)
         petWindowController.applyOverlaySettings(
             settings.overlay,

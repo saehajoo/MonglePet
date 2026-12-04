@@ -8,6 +8,18 @@
 - 코드 변경 후 가장 좁은 관련 테스트부터 실행하고 영향 범위에 따라 검증을 확장한다.
 - 시간 기반 로직은 실제 대기 대신 주입 가능한 시계로 검증한다.
 
+## 공통 이동 범위·겹침 판정 회귀 (D-139)
+
+- `GlobalMovementBoundaryTests`: v16→v17 전체 fixture, 저장/세션 왕복, 개별 값 보존, 공통 우선(교집합 아님), 모니터 해제/재연결, 고정 펫 위치 유지.
+- `PetInstanceManagerTests`: 공통 값 변경이 모든 runtime에 전달되고 설치 정의를 다시 로드하지 않는지 확인.
+- `PetPointerOverlapTests`: 상하 비대칭 합성 이미지와 aspect-fit 여백, 아래쪽 원점 표시 bounds, 클릭 통과와 동작 줄이기 중 보간 생략.
+- `MovementBoundaryDraftTests`: 여백 0/100% 반복, 반대쪽 95%에서 조절 가능량 0, 최소 5%·저장 값 불변·초기화·레거시 작은 영역 보존.
+- `PetSharedRuntimeResourcesTests`: 실행/미리보기 자원 동일성, 동시 비동기 로드 공유, 무효화 후 다시 읽기, 정의가 같아도 이미지 갱신, 빈 shell의 내장 이미지 선행 로드 없음, 숨김 preview timer 중단.
+- D-140 실제 QA: 고정 모드 개별 범위 숨김, 공통/개별 섹션 구분, 적용 전 펫 불변·되돌리기·다른 탭 이동 시 초안 취소, 모든 여백 0%와 최대값 반복, 도식/화면 미리보기 일치. 최초 설정 열기와 재열기 지연·선택 펫만 재생·숨김/닫기/스크롤 시 재생 중지·재표시 재개, 도움말 hover/클릭/키보드와 경고 본문 유지도 확인한다.
+- UI: `testGlobalMovementBoundaryCanBeToggledAndPreviewed`, `testMovementBoundaryMarginsApplyAndHelp`, `testSelectedPetSettingsAreSplitIntoNativeSidebarDestinations`.
+- 실제 QA: 두 펫의 서로 다른 범위 → 공통 ON/OFF → 새 펫 추가/재실행, 각 자동 이동 방식과 고정·드래그, 모니터 해제/재연결, 화면 미리보기 일치·4초 제거·입력 통과, 두 우사기 펫의 클릭 통과 ON 상태에서 실제 몸통/투명 여백 판정.
+- Xcode 27에서 이전 DerivedData의 테스트 프레임워크 Info.plist 오류가 발생하면 별도의 `/tmp` DerivedData에서 로컬 ad-hoc 서명(`CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES`)으로 검증한다. 배포 서명/공증 완료를 의미하지 않는다.
+
 ## 기본 빌드
 
 ```sh

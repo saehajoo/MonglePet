@@ -9,6 +9,7 @@ final class SettingsWindowController {
     private let runtimeControlSession: PetRuntimeControlSession
     private let remotePetImportRequestCenter: RemotePetImportRequestCenter
     private let remotePetImportService: RemotePetImportService
+    private let presentationResourceCache: PetPresentationResourceCache
     private lazy var windowController = makeWindowController()
 
     init(
@@ -18,7 +19,8 @@ final class SettingsWindowController {
         runtimeControlSession: PetRuntimeControlSession,
         remotePetImportRequestCenter: RemotePetImportRequestCenter =
             RemotePetImportRequestCenter(),
-        remotePetImportService: RemotePetImportService = RemotePetImportService()
+        remotePetImportService: RemotePetImportService = RemotePetImportService(),
+        presentationResourceCache: PetPresentationResourceCache = PetPresentationResourceCache()
     ) {
         self.settingsSession = settingsSession
         self.petLibrarySession = petLibrarySession
@@ -26,6 +28,7 @@ final class SettingsWindowController {
         self.runtimeControlSession = runtimeControlSession
         self.remotePetImportRequestCenter = remotePetImportRequestCenter
         self.remotePetImportService = remotePetImportService
+        self.presentationResourceCache = presentationResourceCache
     }
 
     var window: NSWindow? {
@@ -33,7 +36,6 @@ final class SettingsWindowController {
     }
 
     func show() {
-        loginLaunchSettings.refresh()
         NSApplication.shared.activate(ignoringOtherApps: true)
         windowController.showWindow(nil)
         windowController.window?.makeKeyAndOrderFront(nil)
@@ -57,6 +59,7 @@ final class SettingsWindowController {
                 remotePetImportRequestCenter: remotePetImportRequestCenter,
                 remotePetImportService: remotePetImportService
             )
+            .environment(\.petPresentationResourceCache, presentationResourceCache)
         )
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 840, height: 620)

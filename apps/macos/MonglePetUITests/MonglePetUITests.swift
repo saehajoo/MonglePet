@@ -85,6 +85,65 @@ final class MonglePetUITests: XCTestCase {
     }
 
     @MainActor
+    func testGlobalMovementBoundaryCanBeToggledAndPreviewed() throws {
+        let app = XCUIApplication()
+        app.launchArguments.append("--ui-testing-open-settings")
+        app.launch()
+        selectSettingsDestination("monglepet.settings.navigation.movement", in: app)
+        app.buttons["monglepet.settings.movementMode.fixed"].click()
+        XCTAssertFalse(app.staticTexts["이 펫의 이동 범위"].exists)
+        let toggle = app.descendants(matching: .any)["monglepet.settings.globalMovementBoundary"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        toggle.click()
+        let preview = app.buttons["monglepet.settings.commonBoundary.preview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 3))
+        preview.click()
+        // Preview must not steal focus or consume clicks from the settings UI.
+        toggle.click()
+        XCTAssertFalse(app.staticTexts["이 펫의 이동 범위"].exists)
+        app.buttons["monglepet.settings.movementMode.cursorFollowing"].click()
+        XCTAssertTrue(app.staticTexts["이 펫의 이동 범위"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["monglepet.settings.individualBoundary.preview"].exists)
+        let attachment = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        attachment.name = "펫별 이동 범위 설정"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
+    func testMovementBoundaryMarginsApplyAndHelp() throws {
+        let app = XCUIApplication()
+        app.launchArguments.append("--ui-testing-open-settings")
+        app.launch()
+        selectSettingsDestination("monglepet.settings.navigation.movement", in: app)
+        app.buttons["monglepet.settings.movementMode.cursorFollowing"].click()
+        app.radioButtons["사용자 지정"].click()
+        let apply = app.buttons["monglepet.settings.individualBoundary.apply"]
+        XCTAssertTrue(apply.waitForExistence(timeout: 3))
+        XCTAssertTrue(apply.isEnabled)
+        app.scrollViews.firstMatch.scroll(byDeltaX: 0, deltaY: -320)
+        app.buttons["monglepet.settings.individualBoundary.reset"].click()
+        let bottom = app.sliders["monglepet.settings.individualBoundary.bottom"]
+        bottom.adjust(toNormalizedSliderPosition: 1)
+        XCTAssertTrue(app.staticTexts["95%"].exists)
+        XCTAssertFalse(app.sliders["monglepet.settings.individualBoundary.top"].isEnabled)
+        bottom.adjust(toNormalizedSliderPosition: 0)
+        XCTAssertTrue(app.sliders["monglepet.settings.individualBoundary.top"].isEnabled)
+        apply.click()
+        XCTAssertFalse(apply.isEnabled)
+
+        let attachment = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        attachment.name = "여백 기반 이동 범위 편집"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        app.buttons["여백 조절 도움말"].click()
+        XCTAssertTrue(app.popovers.firstMatch.waitForExistence(timeout: 3))
+        app.popovers.buttons["닫기"].click()
+        XCTAssertFalse(app.popovers.firstMatch.exists)
+    }
+
+    @MainActor
     func testSettingsWindowOpens() throws {
         let app = XCUIApplication()
         app.launchArguments.append("--ui-testing-open-settings")

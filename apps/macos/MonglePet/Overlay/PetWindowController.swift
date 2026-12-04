@@ -59,10 +59,11 @@ enum PetPresentationResourceLoader {
         }
     }
 
-    private static func loadAtlases(
+    nonisolated static func loadAtlases(
         from resources: [PetAtlasResource]
     ) throws -> [PetAtlasImage] {
         try resources.map { resource in
+            try Task.checkCancellation()
             guard
                 let source = CGImageSourceCreateWithURL(resource.fileURL as CFURL, nil),
                 let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
@@ -261,8 +262,10 @@ final class PetWindowController: NSWindowController {
     }
 
     var movementBoundary: MovementBoundarySettings {
-        appliedOverlaySettings.movementBoundary
+        globalMovementBoundary.effectiveBoundary(for: appliedOverlaySettings.movementBoundary)
     }
+
+    var globalMovementBoundary: GlobalMovementBoundarySettings = .default
 
     func setMovementOrigin(_ origin: PetMovementPoint) {
         guard let panel, origin.isFinite else {

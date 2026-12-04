@@ -86,7 +86,8 @@ final class AppCoordinator: NSObject {
             petLibrarySession: petLibrarySession,
             loginLaunchSettings: loginLaunchSettings,
             runtimeControlSession: effectiveRuntimeControlSession,
-            remotePetImportRequestCenter: remotePetImportRequestCenter
+            remotePetImportRequestCenter: remotePetImportRequestCenter,
+            presentationResourceCache: presentationResourceCache
         )
         var availableBootstrapController: PetWindowController? =
             bootstrapWindowController

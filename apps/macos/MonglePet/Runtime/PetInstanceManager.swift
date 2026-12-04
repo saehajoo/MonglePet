@@ -208,6 +208,7 @@ final class PetInstanceManager {
             && currentSettings.lastUserPresentation
                 == newSettings.lastUserPresentation
             && currentSettings.overlay == newSettings.overlay
+            && currentSettings.globalMovementBoundary == newSettings.globalMovementBoundary
             && currentSettings.activeBehaviorProfile
                 == newSettings.activeBehaviorProfile
     }

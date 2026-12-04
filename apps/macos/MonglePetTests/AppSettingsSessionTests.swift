@@ -1917,7 +1917,7 @@ final class AppSettingsSessionTests: XCTestCase {
 
     @MainActor
     func testNewerSchemaPreservesFileWhileAllowingRuntimePresentationChange() throws {
-        let originalData = Data(#"{"schemaVersion":17,"future":true}"#.utf8)
+        let originalData = Data(#"{"schemaVersion":18,"future":true}"#.utf8)
         try originalData.write(to: settingsURL)
         let session = AppSettingsSession(
             store: AppSettingsStore(settingsURL: settingsURL)
@@ -1926,7 +1926,7 @@ final class AppSettingsSessionTests: XCTestCase {
         let result = session.load()
         session.setUserPresentation(.tuckedAway)
 
-        XCTAssertEqual(result.source, .newerSchema(17))
+        XCTAssertEqual(result.source, .newerSchema(18))
         XCTAssertFalse(session.isWritingEnabled)
         XCTAssertFalse(session.persistCurrentSettings())
         XCTAssertNotNil(session.loadNotice)

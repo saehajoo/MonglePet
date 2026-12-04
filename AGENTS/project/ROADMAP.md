@@ -2,6 +2,9 @@
 
 ## 현재 상태
 
+- 2026-12-04: 마우스 알파 좌표 보정, 겹침 흐리기 안내, 공통 이동 범위(schema-v17)와 화면 범위 미리보기의 macOS 구현·검증 진행. 실제 사용자 QA 후 Windows 별도 구현. 상세는 `../work_plans/tasks/2026-12-04-global-movement-boundary-and-alpha-hit-testing.md`.
+- 같은 작업의 후속(D-140): 공통/개별 섹션 분리, 네 방향 여백 초안·적용, 설정 이미지 공유·비동기 로드·선택 미리보기만 재생, 툴팁/클릭 도움말을 macOS에 구현했다. 단위 606 통과/1 skip·UI 2개 통과 후 2026-12-04 사용자 정상 동작 확인. 다음은 개인 Mac의 버전/빌드 확정과 Release 설치 검증·Preview 준비이며, Windows 구현은 별도 환경에서 진행한다.
+
 - 현재 단계: **10단계 공개 준비와 이동 성능 보완 진행**
 - macOS 앱, XCTest 타깃과 XCUITest 타깃 생성 완료
 - macOS 14, Swift 6, Bundle Identifier `kr.mapleroom.MonglePet` 설정 완료

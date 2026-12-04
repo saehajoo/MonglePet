@@ -11,6 +11,10 @@ macOS와 Windows가 같은 설정 스키마 변환 결과를 만드는지 검증
 - `schema-v15-stationary-rules.expected.json`: 평상시 fixed·random 선택과 독립 규칙으로 분리한 v15 기대 결과
 - `schema-v15-dwell-modes.json`: 자유 이동과 도망가기 평상시 자유 이동의 기존 boolean 시간 방식을 서로 다르게 가진 v15 입력
 - `schema-v16-dwell-modes.expected.json`: 두 boolean을 독립 `fixed`·`random` enum으로 이관한 v16 기대 결과
+- `schema-v16-global-boundary.json`: 사용자 지정 개별 범위가 있는 v16 전체 입력 (가상 디스플레이·테스트 UUID만 사용)
+- `schema-v17-global-boundary.expected.json`: 개별 데이터는 보존하고 꺼진 공통 범위를 추가한 v17 기대 결과
+
+v16→v17은 최상위 `globalMovementBoundary: { isEnabled: false, boundary: { mode: allDisplays } }`를 추가한다. 개별 범위와 이동 방식은 바꾸지 않는다. 공통 옵션을 켜면 교집합이 아닌 공통 범위 우선이며 끄면 보존된 개별 범위가 다시 적용된다. 공통/개별 모니터 식별자는 각 기기 전용이고 패키지 공유 대상이 아니다.
 
 v10→v11 UUID 생성 순서는 첫 활성 인스턴스, 저장된 행동 프로필 순서다. fixture의 UUID는 테스트 전용이며 실제 사용자 설정에 재사용하지 않는다.
 

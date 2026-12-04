@@ -162,9 +162,11 @@ struct ActivePetsSettingsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("내 펫")
                     .font(.title2.weight(.semibold))
-                    Text("각 펫은 독립된 이미지, 행동, 이동과 말풍선 설정을 사용합니다. 잠시 숨기려면 삭제하지 말고 재워 주세요.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                SettingsHelp(
+                    "내 펫 사용 안내",
+                    message: "각 펫은 독립된 이미지, 행동, 이동과 말풍선 설정을 사용합니다. 잠시 숨기려면 삭제하지 말고 재워 주세요. 목록 미리보기는 선택한 펫만 움직입니다."
+                )
+                .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 10) {
@@ -452,7 +454,8 @@ private struct ActivePetCard: View {
         HStack(alignment: .top, spacing: 16) {
             PetAnimationPreviewView(
                 item: item,
-                motionID: item.definition.defaultMotionID
+                motionID: item.definition.defaultMotionID,
+                playsAnimation: isSelected
             )
             .frame(width: 84, height: 84)
             .background(

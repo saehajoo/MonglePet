@@ -28,9 +28,7 @@ struct PetDisplaySettingsSections: View {
                         "monglepet.settings.movementPetName"
                     )
 
-                Text("현재 선택한 내 펫의 크기와 화면 표시 방식을 설정합니다. 깨우기와 재우기는 내 펫 화면에서 바꿀 수 있습니다.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                SettingsHelp("화면 표시 안내", message: "현재 선택한 내 펫의 크기와 화면 표시 방식을 설정합니다. 깨우기와 재우기는 내 펫 화면에서 바꿀 수 있습니다.")
             }
 
             Section("크기") {
@@ -100,14 +98,12 @@ struct PetDisplaySettingsSections: View {
                     )
                 }
 
-                Text("100%는 192pt이며 10%~200% 범위에서 펫마다 따로 저장됩니다.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                SettingsHelp("펫 크기 안내", message: "100%는 192pt이며 10%~200% 범위에서 펫마다 따로 저장됩니다.")
             }
 
             Section("화면 표현") {
                 HStack {
-                    Text("기본 투명도")
+                    Text("기본 불투명도")
                     Slider(
                         value: overlayOpacityBinding,
                         in: AppSettingsLimits.minimumOverlayOpacity
@@ -123,6 +119,8 @@ struct PetDisplaySettingsSections: View {
                         .frame(width: 48, alignment: .trailing)
                 }
 
+                SettingsHelp("불투명도 안내", message: "100%는 완전히 보이는 상태입니다. 낮출수록 펫이 흐려집니다.")
+
                 Toggle(
                     "픽셀 아트 선명하게",
                     isOn: pixelArtRenderingBinding
@@ -131,9 +129,7 @@ struct PetDisplaySettingsSections: View {
                     "monglepet.settings.pixelArtRendering"
                 )
 
-                Text("픽셀 아트의 확대 경계를 또렷하게 표시합니다. 일반 일러스트에서는 계단 현상이 보일 수 있습니다.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                SettingsHelp("픽셀 아트 안내", message: "픽셀 아트의 확대 경계를 또렷하게 표시합니다. 일반 일러스트에서는 계단 현상이 보일 수 있습니다.")
             }
 
             Section("마우스 반응") {
@@ -151,7 +147,7 @@ struct PetDisplaySettingsSections: View {
                 .foregroundStyle(.secondary)
 
                 Toggle(
-                    "마우스가 펫과 겹치면 더 투명하게",
+                    "클릭 통과 중 마우스가 겹치면 흐리게",
                     isOn: pointerOverlapFadeBinding
                 )
                 .accessibilityIdentifier(
@@ -160,7 +156,7 @@ struct PetDisplaySettingsSections: View {
 
                 if settingsSession.settings.overlay.pointerOverlapFadeEnabled {
                     HStack {
-                        Text("겹침 투명도")
+                        Text("겹칠 때 불투명도")
                         Slider(
                             value: pointerOverlapOpacityBinding,
                             in: AppSettingsLimits
@@ -297,13 +293,13 @@ struct PetDisplaySettingsSections: View {
 
     private var pointerOverlapDescription: String {
         guard settingsSession.settings.overlay.clickThrough else {
-            return "클릭 통과를 켜면 마우스와 실제로 보이는 펫 영역이 겹칠 때만 적용됩니다."
+            return "현재 적용 안 됨: 클릭 통과가 꺼져 있습니다. 클릭 통과를 켜면 현재 프레임의 보이는 부분에 마우스가 겹칠 때 적용됩니다."
         }
         let effectiveOpacity = min(
             settingsSession.settings.overlay.opacity,
             settingsSession.settings.overlay.pointerOverlapOpacity
         )
-        return "투명한 여백은 제외하며 겹칠 때 실제 투명도는 \(opacityText(effectiveOpacity))입니다."
+        return "투명한 여백은 제외합니다. 겹칠 때 실제 불투명도는 \(opacityText(effectiveOpacity))입니다. 100%는 완전히 보이고, 낮을수록 흐려집니다."
     }
 
     private func opacityText(_ opacity: Double) -> String {

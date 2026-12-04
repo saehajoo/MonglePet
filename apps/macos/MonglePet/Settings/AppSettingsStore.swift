@@ -623,16 +623,31 @@ nonisolated final class AppSettingsStore {
             }
         }
 
+        if envelope.schemaVersion == 16 {
+            guard let storedSettings = try? decoder.decode(StoredAppSettingsV16.self, from: data) else {
+                return recoverCorruptFile()
+            }
+            do {
+                return try loadMigratingV16(storedSettings)
+            } catch {
+                isWritingEnabled = false
+                return AppSettingsLoadResult(
+                    settings: .default, issues: [.invalidField("settingsMigration")],
+                    source: .recovered, isWritingEnabled: false
+                )
+            }
+        }
+
         guard envelope.schemaVersion == AppSettingsLimits.schemaVersion,
               let storedSettings = try? decoder.decode(
-                  StoredAppSettingsV16.self,
+                  StoredAppSettingsV17.self,
                   from: data
               )
         else {
             return recoverCorruptFile()
         }
 
-        let mapped = AppSettingsV16Mapper.domainSettings(from: storedSettings)
+        let mapped = AppSettingsV17Mapper.domainSettings(from: storedSettings)
         isWritingEnabled = true
         return AppSettingsLoadResult(
             settings: mapped.settings,
@@ -647,9 +662,9 @@ nonisolated final class AppSettingsStore {
             throw AppSettingsStoreError.writingDisabledForNewerSchema
         }
 
-        let storedSettings: StoredAppSettingsV16
+        let storedSettings: StoredAppSettingsV17
         do {
-            storedSettings = try AppSettingsV16Mapper.storedSettings(
+            storedSettings = try AppSettingsV17Mapper.storedSettings(
                 from: settings
             )
         } catch let error as AppSettingsMappingError {
@@ -728,8 +743,16 @@ nonisolated final class AppSettingsStore {
         precedingIssues: [SettingsRecoveryIssue] = []
     ) throws -> AppSettingsLoadResult {
         let migrated = try AppSettingsV15ToV16Migrator.migrate(storedSettings)
-        let mapped = AppSettingsV16Mapper.domainSettings(from: migrated)
-        let normalized = try AppSettingsV16Mapper.storedSettings(
+        return try loadMigratingV16(migrated, precedingIssues: precedingIssues)
+    }
+
+    private func loadMigratingV16(
+        _ storedSettings: StoredAppSettingsV16,
+        precedingIssues: [SettingsRecoveryIssue] = []
+    ) throws -> AppSettingsLoadResult {
+        let migrated = try AppSettingsV16ToV17Migrator.migrate(storedSettings)
+        let mapped = AppSettingsV17Mapper.domainSettings(from: migrated)
+        let normalized = try AppSettingsV17Mapper.storedSettings(
             from: mapped.settings
         )
         try write(normalized)

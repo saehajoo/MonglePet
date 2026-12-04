@@ -878,6 +878,14 @@ final class AppSettingsSession: ObservableObject {
         )
     }
 
+    func setGlobalMovementBoundary(
+        _ value: GlobalMovementBoundarySettings,
+        persist: Bool = true
+    ) {
+        guard value.boundary.isValid else { return }
+        update(settings.replacingGlobalMovementBoundary(value), persist: persist)
+    }
+
     func setMovementBoundary(
         _ movementBoundary: MovementBoundarySettings,
         persist: Bool = true

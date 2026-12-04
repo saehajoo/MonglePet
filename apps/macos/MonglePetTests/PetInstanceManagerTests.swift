@@ -4,6 +4,30 @@ import XCTest
 
 @MainActor
 final class PetInstanceManagerTests: XCTestCase {
+    func testGlobalBoundaryChangeReachesEveryRuntimeWithoutReplacingIndividualOverlays() throws {
+        let settings = try twoInstanceSettings()
+        var contexts: [FakePetRuntimeContext] = []
+        let manager = PetInstanceManager { id in
+            let context = FakePetRuntimeContext(instanceID: id)
+            contexts.append(context)
+            return context
+        }
+        let global = GlobalMovementBoundarySettings(isEnabled: true, boundary: MovementBoundarySettings(
+            mode: .selectedDisplay, screenIdentifier: "test-display", normalizedRect: nil
+        ))
+        for value in [settings, settings.replacingGlobalMovementBoundary(global), settings] {
+            try manager.synchronizeActiveRuntimes(settings: value, itemProvider: { _ in self.builtInItem() }, reason: .settingsChange)
+        }
+        XCTAssertEqual(contexts.count, 2)
+        for context in contexts {
+            XCTAssertEqual(context.appliedSettings.count, 3)
+            XCTAssertEqual(context.appliedSettings[1].settings.globalMovementBoundary, global)
+            XCTAssertEqual(context.appliedSettings[2].settings.globalMovementBoundary, .default)
+            XCTAssertEqual(context.appliedSettings[0].settings.overlay, context.appliedSettings[1].settings.overlay)
+            XCTAssertEqual(context.replacePetCallCount, 1)
+        }
+    }
+
     func testSynchronizeCreatesAllContextsInDisplayOrder() throws {
         let settings = try twoInstanceSettings()
         var contexts: [UUID: FakePetRuntimeContext] = [:]

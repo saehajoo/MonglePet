@@ -25,7 +25,34 @@ MonglePet의 사용자 설정은 SwiftData나 Core Data가 아닌 버전이 지�
 - 공통 오류 표시는 설정 저장 결과와 사용자 변경 알림만 구독한다. 펫 좌표·현재 프레임·이동 tick을 설정 화면에 지속 구독시키거나 재저장 계기로 사용하지 않는다.
 - 행동 삭제의 참조 정리는 모드별 설정의 기존 값을 보존하며 `cursorAvoiding.idleFreeRoaming`을 일반 `freeRoaming` 값으로 다시 만들지 않는다. 이 보호와 재시도는 저장 구조 변경이 아니므로 schema-v16을 유지한다.
 
-## 현재 schema-v16
+## 현재 schema-v17: 공통 이동 범위 (D-139)
+
+macOS는 v1~v16을 순차 이관해 v17로 저장한다. Windows의 v17 구현은 별도 인계 작업이다.
+
+```json
+"globalMovementBoundary": {
+  "isEnabled": false,
+  "boundary": {
+    "mode": "allDisplays",
+    "screenIdentifier": null,
+    "normalizedRect": null
+  }
+}
+```
+
+- 최상위 앱 설정이다. `activePetInstances[].overlay.movementBoundary`는 그대로 독립 유지한다.
+- `isEnabled`가 true면 모든 펫은 공통 `boundary`만 사용한다. false면 자신의 범위를 사용한다. 교집합·개별 값 덮어쓰기는 하지 않는다.
+- v16→v17은 공통 설정을 위 기본값(꺼짐)으로 추가한다. UUID·순서·프로필·표시·개별 범위는 변경하지 않는다.
+- 펫 선택·추가·복제·제거·정의 교체·다른 설정 편집에서도 공통 설정을 보존한다. 새 펫은 현재 공통 정책을 즉시 따른다.
+- `boundary`는 기존 이동 범위와 같은 구조·검증을 사용한다. 잘못된 공통 설정만 꺼짐·모든 화면으로 복구하고 `globalMovementBoundary` 오류를 알린다. 정상 펫 데이터는 폐기하지 않는다.
+- 실제 이동 범위는 공통/개별 선택 후 연결된 모니터로 해석한다. 저장 모니터가 없으면 연결된 모든 화면을 사용하고 재연결 시 저장 범위를 다시 사용한다.
+- 고정 모드와 직접 드래그는 범위 제한 대상이 아니다. 범위 변경으로 고정 펫의 좌표를 초기화하지 않는다.
+- 사용자 지정 좌표는 작업 영역의 왼쪽·아래 기준 비율이다. 화면 미리보기는 같은 resolver로 얻은 작업 영역을 4초간 표시하며 클릭과 키보드 포커스를 가로채지 않는다.
+- UI(D-140)는 네 방향 여백으로 편집한다. 저장 형식은 변경하지 않으며 `x=왼쪽`, `y=아래`, `width=1-왼쪽-오른쪽`, `height=1-위-아래`다. 새 편집은 최소 5% 영역을 확보하지만 더 작은 기존 유효 사각형을 열기만으로 다시 저장하지 않는다. 모드·모니터·여백 변경은 초안에만 반영하고 `적용` 시 세션에 한 번 전달한다. 공통 활성화 토글은 즉시 저장한다.
+- 펫별/공통 범위 모두 기기 전용이다. 제작자 설정 schema-v12와 패키지 formatVersion은 변경하지 않는다.
+- fixture: `shared/Fixtures/Settings/schema-v16-global-boundary.json` → `schema-v17-global-boundary.expected.json`.
+
+## 이전 schema-v16
 
 schema-v16은 schema-v15의 평상시 행동·규칙 구조를 유지하면서 자유 이동의 시간 방식을 명시적인 enum으로 바꾼다.
 
@@ -374,8 +401,9 @@ schema-v4는 전역 overlay에 이동 범위, 투명도와 선택형 픽셀 아�
 - `overlay.pointerOverlapFadeEnabled`: 클릭 통과 중 마우스가 실제 표시 픽셀과 겹칠 때 투명도를 바꿀지 나타내며 기본값은 `false`다.
 - `overlay.pointerOverlapOpacity`: 겹침 상태 투명도이며 `0.05...1.00`, 기본값 `0.20`이다. 실제 적용 값은 `opacity`보다 커지지 않는다.
 - `overlay.pixelArtRendering`: `true`이면 nearest 보간으로 픽셀 경계를 선명하게 표시하고, `false`이면 일반 일러스트에 적합한 linear 보간을 사용한다. 기본값과 이전 schema-v4 파일에서 필드가 없을 때의 값은 `false`다.
-- 마우스 겹침 투명화는 클릭 통과, 펫 awake, 화면 사용 가능과 macOS 동작 줄이기 꺼짐 조건을 모두 만족할 때만 포인터를 확인한다. 나머지 상태에서는 감지 timer를 해제하고 기본 투명도를 적용한다.
+- 마우스 겹침 흐리기는 클릭 통과, 펫 awake, 화면 사용 가능 조건을 만족할 때 적용한다. macOS 동작 줄이기는 흐리기 기능을 끄지 않고 불투명도 전환 애니메이션만 생략한다. 흐리기와 쓰다듬기가 모두 불필요하면 감지 timer를 해제한다. 숫자는 불투명도이며 100%가 완전히 보이는 상태다.
 - 겹침 판정은 패널 전체가 아니라 현재 애니메이션 프레임의 실제 알파 표시 영역과 종횡비 여백을 기준으로 한다.
+- macOS의 아래쪽 원점 뷰 좌표를 위쪽 원점 알파 마스크로 변환한다(`maskY = 1 - viewY`). 말풍선의 표시 영역도 `viewMinY = 1 - maskMaxY`로 변환한다. 이 변환은 atlas 크롭 좌표와 이미지 자체를 뒤집지 않는다.
 - `overlay.movementBoundary.mode`: `allDisplays`, `selectedDisplay`, `customArea` 중 하나이며 기본값은 `allDisplays`다.
 - `selectedDisplay`와 `customArea`에는 디스플레이 UUID 기반 `screenIdentifier`가 필요하다.
 - `customArea.normalizedRect`는 선택한 화면의 현재 visible frame을 기준으로 한 `x`, `y`, `width`, `height`의 `0...1` 정규화 사각형이다.
@@ -409,7 +437,7 @@ schema-v6는 `cursorAvoiding` 이동 모드와 평상시 행동, 감지 거리, 
 - 해제 거리는 감지 거리보다 크게 런타임에서 계산하며 별도 저장하지 않는다.
 - 평상시 `stationary`는 포인터가 멀면 현재 위치를 유지한다. `freeRoaming`은 기존 자유 이동 속도·정지 반경·대기 시간·창 선호와 `freeRoamingAnimation`을 재사용한다.
 - 도망 중에는 `cursorAvoidingAnimation`을 사용하며 도착·해제 뒤 선택한 평상시 행동으로 돌아간다.
-- 도망가기 모드에서 쓰다듬기 설정값은 삭제하지 않지만 감지 및 실행하지 않는다. 클릭 통과와 겹침 투명화는 전역 표시 설정으로 계속 적용한다.
+- 도망가기 모드에서 쓰다듬기 설정값은 삭제하지 않지만 감지 및 실행하지 않는다. 클릭 통과와 겹침 흐리기는 해당 펫의 표시 설정으로 계속 적용한다.
 - 애니메이션 이름 변경·삭제는 세 이동 애니메이션의 fallback과 모든 방향 참조를 함께 갱신한다.
 
 schema-v5에서 v6로 마이그레이션할 때 기존 overlay, 프로필, 행동, 자동 규칙과 모든 이동 설정을 유지한다. 도망가기에는 `stationary`, 160pt, 320pt/s와 비어 있는 방향 애니메이션을 추가한다. 변환과 원자적 저장이 모두 성공한 경우에만 v6 파일로 교체한다.
@@ -470,7 +498,7 @@ schema-v9에서 v10으로 마이그레이션할 때 `automatic`, 좌우 0pt, 간
 
 ## schema-v11 멀티펫 저장 계약
 
-schema-v11은 설치된 펫 콘텐츠와 화면에 표시되는 활성 펫을 분리한 이전 형식이다. macOS 저장소와 Domain은 schema-v1~v10 파일을 읽으면 먼저 이 구조로 변환한 뒤 현재 schema-v16까지 순차 마이그레이션한다. 아래 JSON은 기존 v10 행동 프로필의 세부 필드를 생략한 식별자·인스턴스 구조 예시다.
+schema-v11은 설치된 펫 콘텐츠와 화면에 표시되는 활성 펫을 분리한 이전 형식이다. macOS 저장소와 Domain은 schema-v1~v10 파일을 읽으면 먼저 이 구조로 변환한 뒤 현재 schema-v17까지 순차 마이그레이션한다. 아래 JSON은 기존 v10 행동 프로필의 세부 필드를 생략한 식별자·인스턴스 구조 예시다.
 
 ```json
 {

@@ -62,6 +62,7 @@ MonglePet은 데스크톱 위에 반려 캐릭터를 표시하고 사용자의 �
 | 자동·수동 행동 엔진 작업 | `AGENTS/specifications/BEHAVIOR_MODEL.md` |
 | 펫 등록, 패키지, 가져오기 작업 | `AGENTS/specifications/PET_PACKAGE.md` |
 | 설정 저장, 복원, 스키마 마이그레이션 | `AGENTS/specifications/SETTINGS_SCHEMA.md` |
+| 공통 이동 범위·겹침 판정 Windows 인계 | `AGENTS/guides/WINDOWS_MOVEMENT_BOUNDARY_HANDOFF.md`, `AGENTS/specifications/SETTINGS_SCHEMA.md`와 `apps/windows/AGENTS.md` |
 | 큰 기능, 다중 파일 변경, 장기 작업 | `AGENTS/guides/DEVELOPMENT_WORKFLOW.md`와 `AGENTS/work_plans/INDEX.md` |
 | 웹 펫 공유 커뮤니티 설계·인계 | `AGENTS/guides/WEB_COMMUNITY_HANDOFF.md`와 `AGENTS/guides/WEB_COMMUNITY_SERVER_PROMPT.md` |
 | 웹 URL 펫 가져오기 Windows 인계 | `AGENTS/guides/WINDOWS_WEB_PET_IMPORT_HANDOFF.md`, `AGENTS/specifications/PET_PACKAGE.md`와 `apps/windows/AGENTS.md` |
