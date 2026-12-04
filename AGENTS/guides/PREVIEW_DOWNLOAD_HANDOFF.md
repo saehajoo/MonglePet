@@ -42,22 +42,22 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 제품 버전 | `1.9.1` |
-| macOS 빌드 번호 | `20` |
-| 표시 이름 | `MonglePet macOS 1.9.1 Preview 1` |
-| Git 태그 | `macos-v1.9.1-preview.1` |
-| 기준 커밋 | `8e9ce63dba4d71bcc2c5cf162303f389631fcbb9` |
-| 게시일 | 2026-09-08 |
-| ZIP 파일 | `MonglePet-1.9.1-build.20-preview.zip` |
-| ZIP 크기 | 11,649,154 bytes (약 11.11 MiB) |
-| ZIP SHA-256 | `CA4BFEF03C9F362E8B9979511415BD177D8BBE34C26FD7450A8238FDDF7A8F0A` |
+| 제품 버전 | `1.10.0` |
+| macOS 빌드 번호 | `21` |
+| 표시 이름 | `MonglePet macOS 1.10.0 Preview 1` |
+| Git 태그 | `macos-v1.10.0-preview.1` |
+| 기준 커밋 | `00b45e3b13af4897e25759cd04222fadb47cde16` |
+| 게시일 | 2026-12-04 |
+| ZIP 파일 | `MonglePet-1.10.0-build.21-preview.zip` |
+| ZIP 크기 | 11,793,817 bytes (약 11.25 MiB) |
+| ZIP SHA-256 | `CF443B4D849436130AE3B94DAC7CC4976CA01C049DBFC4E0B8C0C4C0A28157FF` |
 | 서명·공증 상태 | Developer ID 미서명·Apple 미공증 Preview |
 | 제공 범위 | 제한된 테스터용 |
 
-- 릴리스 페이지: <https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.9.1-preview.1>
-- ZIP 직접 다운로드: <https://github.com/saehajoo/MonglePet/releases/download/macos-v1.9.1-preview.1/MonglePet-1.9.1-build.20-preview.zip>
-- 체크섬 파일: <https://github.com/saehajoo/MonglePet/releases/download/macos-v1.9.1-preview.1/MonglePet-1.9.1-build.20-preview.zip.sha256>
-- 빌드 manifest: <https://github.com/saehajoo/MonglePet/releases/download/macos-v1.9.1-preview.1/MonglePet-1.9.1-build.20-preview.manifest.txt>
+- 릴리스 페이지: <https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.10.0-preview.1>
+- ZIP 직접 다운로드: <https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.zip>
+- 체크섬 파일: <https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.zip.sha256>
+- 빌드 manifest: <https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.manifest.txt>
 
 macOS ZIP도 GitHub의 버전 고정 URL을 원본으로 사용한다. 자체 서버에 복제한다면 ZIP을 다시 만들지 않고 공개 URL에서 다시 받은 파일의 크기와 SHA-256을 확인한다.
 
@@ -77,6 +77,7 @@ macOS ZIP도 GitHub의 버전 고정 URL을 원본으로 사용한다. 자체 �
 ## macOS 사용자에게 표시할 필수 정보
 
 - 지원 환경: macOS 14 이상, Apple Silicon 및 Intel Mac
+- 설정 schema-v17 저장 후 이전 앱으로 돌아가면 미래 스키마 보호로 쓰기가 제한될 수 있음
 - 일반 공개용이 아닌 제한된 테스터용 Preview
 - Developer ID로 서명되지 않았고 Apple 공증을 받지 않음
 - ZIP 해제 후 `MonglePet.app`을 응용 프로그램 폴더로 이동
@@ -106,20 +107,20 @@ macOS ZIP도 GitHub의 버전 고정 URL을 원본으로 사용한다. 자체 �
 ```
 
 ```markdown
-## MonglePet macOS 1.9.1 Preview 1
+## MonglePet macOS 1.10.0 Preview 1
 
 편집 중 변경 보호와 설정 저장 오류 복구를 보완하고, 앱 사용·입력 없음 규칙이 조건 유지 중 행동을 계속 재생하도록 수정한 MonglePet macOS `1.9.1 (20)` 미서명·미공증 Preview입니다. 패키지 상한은 30 MiB이며 기존 PNG·설정 호환성을 유지합니다. 현재 파일은 제한된 테스터용으로 제공합니다.
 
-[macOS용 Preview ZIP 다운로드](https://github.com/saehajoo/MonglePet/releases/download/macos-v1.9.1-preview.1/MonglePet-1.9.1-build.20-preview.zip)
+[macOS용 Preview ZIP 다운로드](https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.zip)
 
 - 지원 환경: macOS 14 이상, Apple Silicon 및 Intel Mac
 - 파일 크기: 약 11.11 MiB
 - 버전: 1.9.1 (20)
-- SHA-256: `CA4BFEF03C9F362E8B9979511415BD177D8BBE34C26FD7450A8238FDDF7A8F0A`
+- SHA-256: `CF443B4D849436130AE3B94DAC7CC4976CA01C049DBFC4E0B8C0C4C0A28157FF`
 
 ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이동하세요. 이 빌드는 Developer ID로 서명되지 않았고 Apple 공증을 받지 않았으므로 최초 실행이 차단될 수 있습니다. 공식 GitHub Release에서 내려받았고 SHA-256이 위 값과 일치하는 경우에만 `시스템 설정 → 개인정보 보호 및 보안`에서 MonglePet의 개별 실행 허용 여부를 판단해 주세요. Gatekeeper를 끄거나 quarantine을 제거하지 마세요.
 
-[릴리스 정보·체크섬·빌드 manifest 보기](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.9.1-preview.1)
+[릴리스 정보·체크섬·빌드 manifest 보기](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.10.0-preview.1)
 ```
 
 ## 복사 가능한 HTML 예시
@@ -159,10 +160,10 @@ ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이�
 </section>
 
 <section aria-labelledby="monglepet-macos-preview-title">
-  <h2 id="monglepet-macos-preview-title">MonglePet macOS 1.9.1 Preview 1</h2>
+  <h2 id="monglepet-macos-preview-title">MonglePet macOS 1.10.0 Preview 1</h2>
   <p>편집 보호와 조건 규칙 재생을 보완한 미서명·미공증 제한 테스터용 Preview입니다.</p>
   <p>
-    <a href="https://github.com/saehajoo/MonglePet/releases/download/macos-v1.9.1-preview.1/MonglePet-1.9.1-build.20-preview.zip">
+    <a href="https://github.com/saehajoo/MonglePet/releases/download/macos-v1.10.0-preview.1/MonglePet-1.10.0-build.21-preview.zip">
       macOS용 Preview ZIP 다운로드
     </a>
   </p>
@@ -173,14 +174,14 @@ ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이�
   </ul>
   <p>
     SHA-256:
-    <code>CA4BFEF03C9F362E8B9979511415BD177D8BBE34C26FD7450A8238FDDF7A8F0A</code>
+    <code>CF443B4D849436130AE3B94DAC7CC4976CA01C049DBFC4E0B8C0C4C0A28157FF</code>
   </p>
   <p>
     공식 GitHub Release 파일과 SHA-256이 일치할 때만 시스템 설정의
     개인정보 보호 및 보안에서 개별 실행 허용 여부를 판단해 주세요.
   </p>
   <p>
-    <a href="https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.9.1-preview.1">
+    <a href="https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.10.0-preview.1">
       릴리스 정보·체크섬·빌드 manifest 보기
     </a>
   </p>
@@ -209,13 +210,13 @@ Get-FileHash `
 
 ```sh
 shasum -a 256 \
-  "$HOME/Downloads/MonglePet-1.9.1-build.20-preview.zip"
+  "$HOME/Downloads/MonglePet-1.10.0-build.21-preview.zip"
 ```
 
 출력된 값이 아래 값과 정확히 같아야 한다.
 
 ```text
-CA4BFEF03C9F362E8B9979511415BD177D8BBE34C26FD7450A8238FDDF7A8F0A
+CF443B4D849436130AE3B94DAC7CC4976CA01C049DBFC4E0B8C0C4C0A28157FF
 ```
 
 ## 운영 반영 체크리스트

@@ -47,9 +47,11 @@ schema-v17을 포함한 `1.10.0 (21)`입니다.
 `macos-v1.9.0-preview.1`로 게시했습니다.
 편집 중 변경 보호와 조건 규칙 재생 보정은 schema 비변경 patch 후보
 `macos-v1.9.1-preview.1`로 게시했습니다.
-공통 이동 범위와 설정 개선은 새 기능선 `macos-v1.10.0-preview.1`로 준비합니다.
+공통 이동 범위와 설정 개선은 새 기능선 `macos-v1.10.0-preview.1`로 게시했습니다.
 
 ## 현재 배포 상태
+
+- 최신 macOS `1.10.0 (21)` 공통 이동 범위·알파 판정·설정 UX/성능 Preview는 [macos-v1.10.0-preview.1](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.10.0-preview.1)로 게시했습니다. 소스 `00b45e3b13af4897e25759cd04222fadb47cde16`, Universal ZIP 11,793,817 bytes, SHA-256 `cf443b4d849436130ae3b94dac7cc4976ca01c049dbfc4e0b8c0c4c0a28157ff`입니다. 개인 Mac에서 단위 606 통과/1 skip, 관련 UI 3개 최종 통과, Debug·Release 빌드와 격리 실행·정상 종료·사용자 데이터 해시 보존, 원격 세 자산 바이트 일치 및 태그 대상을 검증했습니다. 다중 모니터 연결 해제/재연결·Intel 실기·실제 Applications 교체 설치는 미검증입니다.
 
 - macOS `1.3.0 (5)`는 태그 `macos-v1.3.0-preview.1`의 GitHub Pre-release로 게시했으며 ZIP, SHA-256과 빌드 manifest를 함께 제공합니다.
 - macOS `1.3.1 (6)` 이미지 편집 UI 보정 Preview는 태그 [`macos-v1.3.1-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.3.1-preview.1)로 보존합니다.
@@ -65,7 +67,7 @@ schema-v17을 포함한 `1.10.0 (21)`입니다.
 - macOS `1.8.1 (17)` 애니메이션 프레임 가져오기·앱 내 이용 가이드 Preview는 태그 [`macos-v1.8.1-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.8.1-preview.1)로 보존합니다.
 - macOS `1.8.2 (18)` 큰 제작 편집기·부모 창 기준 배치 Preview는 태그 [`macos-v1.8.2-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.8.2-preview.1)로 보존합니다.
 - macOS `1.9.0 (19)` 선택 펫 이미지 용량·내보내기 진행률 Preview는 태그 [`macos-v1.9.0-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.9.0-preview.1)로 보존합니다.
-- 최신 macOS `1.9.1 (20)` 편집 보호·조건 규칙 연속 재생 Preview는 태그 [`macos-v1.9.1-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.9.1-preview.1)로 게시했으며 11,649,154 bytes Universal ZIP의 SHA-256 `ca4bfef03c9f362e8b9979511415bd177d8bbe34c26fd7450a8238fddf7a8f0a`, 원격 세 자산의 바이트 일치와 태그 대상을 확인했습니다.
+- macOS `1.9.1 (20)` 편집 보호·조건 규칙 연속 재생 Preview는 태그 [`macos-v1.9.1-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.9.1-preview.1)로 게시했으며 11,649,154 bytes Universal ZIP의 SHA-256 `ca4bfef03c9f362e8b9979511415bd177d8bbe34c26fd7450a8238fddf7a8f0a`, 원격 세 자산의 바이트 일치와 태그 대상을 확인했습니다.
 - 자체 웹사이트의 Windows·macOS 다운로드 화면 반영에는 `../../AGENTS/guides/PREVIEW_DOWNLOAD_HANDOFF.md`의 버전 고정 링크와 사용자 안내를 사용합니다.
 - 회사 Mac에서는 소스·문서·자동 검증까지만 완료합니다.
 - 실제 Preview ZIP 또는 Developer ID DMG 생성과 최종 설치 검증은 개인
