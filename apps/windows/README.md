@@ -1,5 +1,7 @@
 # MonglePet for Windows
 
+현재 공개 Preview는 [Windows 1.10.0 Preview 1](https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.10.0-preview.1), 파일 버전 `1.10.0.25`다. 공통 이동 범위·schema-v17, 현재 프레임 알파 판정, 설정 카드·도움말·미리보기 자원 관리를 개선했다. [릴리스 노트](distribution/releases/1.10.0-preview.1.md)와 [배포·체크섬 정보](distribution/README.md)를 참고한다. Debug·Release 각 396개·네이티브 통합 54개와 기존 데이터 보존 설치, 원격 자산 재다운로드·태그 검증을 통과했으며 혼합 DPI·접근성·교차 호환은 후속 QA다.
+
 Windows 버전의 플랫폼 디렉터리다. 첫 네이티브 솔루션과 공통 계약 테스트 기반이 준비되었으며 기준 기술은 **C# + .NET 10 LTS + WinUI 3 + Win32/Microsoft.UI.Composition**이다.
 
 초기 지원 기준은 Windows 11 25H2 build 26200 이상과 x64다. Windows App SDK 2.3.1 Stable을 사용하며 개발·향후 자동 업데이트용 packaged MSIX와 첫 웹 Preview용 unpackaged self-contained EXE를 함께 지원한다. 순수 Domain과 패키지 계약은 xUnit으로 검증한다.
@@ -17,7 +19,7 @@ WPF는 초기 성능 비교 또는 호환성 대안일 뿐 최종 기준 기술�
 - `src/MonglePet.Core`: UI와 운영체제 API에서 분리한 행동 Domain
 - `src/MonglePet.Packages`: `.monglepet` manifest, 디렉터리·ZIP 로더와 프레임 모델
 - `src/MonglePet.PetLibrary`: LocalState 기반 설치·목록·교체·삭제와 ZIP importer
-- `src/MonglePet.Settings`: schema-v1~v14 순차 마이그레이션, 멀티펫 instance·profile Domain 매핑·항목 복구와 원자적 JSON 저장
+- `src/MonglePet.Settings`: schema-v1~v17 순차 마이그레이션, 멀티펫 instance·profile Domain 매핑·항목 복구와 원자적 JSON 저장
 - `src/MonglePet.Shell`: notification area 메뉴와 모니터 작업 영역 배치의 Windows 전용 adapter
 - `src/MonglePet.Windows`: packaged MSIX와 unpackaged self-contained 배포를 지원하는 WinUI 3 앱
 - `tests`: Activity·Core·Packages·PetLibrary·Settings·Shell xUnit 테스트

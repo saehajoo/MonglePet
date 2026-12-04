@@ -1163,3 +1163,12 @@ UI 테스트는 앱 실행과 접근성 자동화가 가능한 macOS 세션에�
 
 문서 상태: active
 마지막 갱신: 2026-09-09
+
+
+## Windows 1.10.0 Preview 게시 검증 (2026-12-04)
+
+- 배포 계약 9개, Debug·Release 각 396개( Activity 27 / Core 82 / Packages 30 / PetLibrary 107 / Settings 113 / Shell 37 ), 두 구성 빌드 경고·오류 0, 최종 publish의 격리 네이티브 통합 54개 통과.
+- 소스 `687ecb8729287c1a997092ab178c09c3785b83bb`, 앱/파일 버전 `1.10.0.25`, x64 self-contained 미서명 EXE.
+- 데이터 84파일·설치본 556파일 백업 후 업데이트 설치 exit 0, 설치 파일 554개와 publish 해시 일치, 첫 실행 이후 데이터 84파일 해시 유지·펫 4개·프로필 5개 보존·앱 응답·Application 오류 0건 확인.
+- `windows-v1.10.0-preview.1` 공개 Pre-release의 설치기(65,346,360 bytes, SHA-256 `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735`)와 체크섬(108 bytes, SHA-256 `3DF4EBD2BAF86CD5434BB9DC8D607A4E7CB472076C7541180772EE260BDD77D6`)을 재다운로드해 로컬과 비교했다. annotated tag peeled commit과 위 소스 일치, 릴리스 노트 일치·isDraft=false·isPrerelease=true 확인.
+- 실제 혼합 DPI·모니터 재연결·키보드/Narrator·OS 애니메이션 감소·장시간 성능·macOS 교차 호환은 미완료다. 자세한 로그는 [릴리스 계획](../work_plans/tasks/2026-12-04-windows-1-10-0-preview-release.md)을 따른다.

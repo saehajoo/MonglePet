@@ -20,21 +20,21 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 제품 버전 | `1.9.2` |
-| Windows 파일 버전 | `1.9.2.24` |
-| 표시 이름 | `MonglePet Windows 1.9.2 Preview 1` |
-| Git 태그 | `windows-v1.9.2-preview.1` |
-| 기준 커밋 | `babbae83138c3bff25b6de759b3fea8a0d740908` |
-| 게시일 | 2026-09-09 |
-| 설치기 파일 | `MonglePet-Windows-1.9.2.24-x64-Setup.exe` |
-| 설치기 크기 | 65,320,218 bytes (약 62.29 MiB) |
-| 설치기 SHA-256 | `50FA9B1923D1191C7BF07CF8B3E66267A46AA3383EC953F9C7CEA746E22A1AE4` |
+| 제품 버전 | `1.10.0` |
+| Windows 파일 버전 | `1.10.0.25` |
+| 표시 이름 | `MonglePet Windows 1.10.0 Preview 1` |
+| Git 태그 | `windows-v1.10.0-preview.1` |
+| 기준 커밋 | `687ecb8729287c1a997092ab178c09c3785b83bb` |
+| 게시일 | 2026-12-04 |
+| 설치기 파일 | `MonglePet-Windows-1.10.0.25-x64-Setup.exe` |
+| 설치기 크기 | 65,346,360 bytes (약 62.32 MiB) |
+| 설치기 SHA-256 | `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735` |
 | 서명 상태 | 미서명 Preview |
 | 업데이트 방식 | 새 설치기를 내려받아 기존 설치 위에 수동 설치 |
 
-- 릴리스 페이지: <https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.9.2-preview.1>
-- 설치기 직접 다운로드: <https://github.com/saehajoo/MonglePet/releases/download/windows-v1.9.2-preview.1/MonglePet-Windows-1.9.2.24-x64-Setup.exe>
-- 체크섬 파일: <https://github.com/saehajoo/MonglePet/releases/download/windows-v1.9.2-preview.1/SHA256SUMS.txt>
+- 릴리스 페이지: <https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.10.0-preview.1>
+- 설치기 직접 다운로드: <https://github.com/saehajoo/MonglePet/releases/download/windows-v1.10.0-preview.1/MonglePet-Windows-1.10.0.25-x64-Setup.exe>
+- 체크섬 파일: <https://github.com/saehajoo/MonglePet/releases/download/windows-v1.10.0-preview.1/SHA256SUMS.txt>
 
 웹사이트에서 GitHub 파일을 그대로 연결할 때는 위 버전 고정 URL을 사용한다. 자체 서버에 복제할 때는 파일명을 바꾸거나 다시 압축하지 말고, 업로드 후 공개 URL에서 내려받은 파일의 SHA-256을 다시 확인한다.
 
@@ -67,6 +67,8 @@ macOS ZIP도 GitHub의 버전 고정 URL을 원본으로 사용한다. 자체 �
 - 관리자 권한 없이 현재 사용자 영역에 설치됨
 - 기존 `1.0.0.13` 설치 위에 설치 가능
 - 설정과 펫 라이브러리는 `%LOCALAPPDATA%\MonglePet`에 보존됨
+- 로컬 설정은 schema-v17로 이관되며 공통 이동 제한은 기본 OFF
+- 구버전으로 돌아가면 미래 스키마 보호로 쓰기가 제한될 수 있으므로 업데이트 전 백업 보존
 - 코드 서명과 자동 업데이트가 없는 Preview
 - SmartScreen, Smart App Control 또는 조직 정책에서 경고하거나 차단할 수 있음
 - 전역 보안 설정을 끄도록 안내하지 않음
@@ -88,22 +90,22 @@ macOS ZIP도 GitHub의 버전 고정 URL을 원본으로 사용한다. 자체 �
 ## 복사 가능한 Markdown 안내
 
 ```markdown
-## MonglePet Windows 1.9.2 Preview 1
+## MonglePet Windows 1.10.0 Preview 1
 
-애니메이션 atlas의 인접 프레임 노출을 막고, 마우스 도망가기 전환과 서로 다른 해상도의 다중 모니터 이동을 안정화한 Windows Preview입니다.
+공통 이동 범위와 여백 초안 편집, 실제 보이는 픽셀의 겹침 판정, 이동·화면 표시·내 펫 설정 구분과 미리보기 자원 관리를 개선한 Windows Preview입니다.
 
-[Windows용 설치기 다운로드](https://github.com/saehajoo/MonglePet/releases/download/windows-v1.9.2-preview.1/MonglePet-Windows-1.9.2.24-x64-Setup.exe)
+[Windows용 설치기 다운로드](https://github.com/saehajoo/MonglePet/releases/download/windows-v1.10.0-preview.1/MonglePet-Windows-1.10.0.25-x64-Setup.exe)
 
 - 지원 환경: Windows 11 25H2 build 26200 이상, x64
-- 파일 크기: 약 62.29 MiB
-- 버전: 1.9.2.24
-- SHA-256: `50FA9B1923D1191C7BF07CF8B3E66267A46AA3383EC953F9C7CEA746E22A1AE4`
+- 파일 크기: 약 62.32 MiB
+- 버전: 1.10.0.25
+- SHA-256: `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735`
 
 현재 파일은 코드 서명되지 않은 Preview이므로 Windows SmartScreen 경고가 표시될 수 있습니다. 공식 GitHub Release에서 내려받았고 SHA-256이 위 값과 일치할 때만 실행 여부를 판단해 주세요. Smart App Control이나 조직 정책에서 차단되는 환경에서는 보안 설정을 끄지 말고 다음 서명 버전을 기다려 주세요.
 
 기존 MonglePet이 설치되어 있다면 새 설치기를 그대로 실행해 업데이트할 수 있습니다. 기존 설정과 펫 라이브러리는 유지됩니다. 현재 Preview는 자동 업데이트를 제공하지 않습니다.
 
-[릴리스 정보와 체크섬 보기](https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.9.2-preview.1)
+[릴리스 정보와 체크섬 보기](https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.10.0-preview.1)
 ```
 
 ```markdown
@@ -129,31 +131,31 @@ ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이�
 
 ```html
 <section aria-labelledby="monglepet-windows-preview-title">
-  <h2 id="monglepet-windows-preview-title">MonglePet Windows 1.9.2 Preview 1</h2>
+  <h2 id="monglepet-windows-preview-title">MonglePet Windows 1.10.0 Preview 1</h2>
   <p>
-    애니메이션 atlas의 인접 프레임 노출을 막고 마우스 도망가기 전환과
-    서로 다른 해상도의 다중 모니터 이동을 안정화한 Windows Preview입니다.
+    공통 이동 범위와 여백 초안 편집, 실제 보이는 픽셀의 겹침 판정과
+    이동·화면 표시·내 펫 설정 구분을 개선한 Windows Preview입니다.
   </p>
   <p>
-    <a href="https://github.com/saehajoo/MonglePet/releases/download/windows-v1.9.2-preview.1/MonglePet-Windows-1.9.2.24-x64-Setup.exe">
+    <a href="https://github.com/saehajoo/MonglePet/releases/download/windows-v1.10.0-preview.1/MonglePet-Windows-1.10.0.25-x64-Setup.exe">
       Windows용 설치기 다운로드
     </a>
   </p>
   <ul>
     <li>Windows 11 25H2 build 26200 이상, x64</li>
-    <li>버전 1.9.2.24 · 약 62.29 MiB</li>
+    <li>버전 1.10.0.25 · 약 62.32 MiB</li>
     <li>미서명 Preview · 수동 업데이트</li>
   </ul>
   <p>
     SHA-256:
-    <code>50FA9B1923D1191C7BF07CF8B3E66267A46AA3383EC953F9C7CEA746E22A1AE4</code>
+    <code>D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735</code>
   </p>
   <p>
     코드 서명되지 않은 Preview이므로 SmartScreen 경고가 표시될 수 있습니다.
     공식 GitHub Release 파일과 SHA-256이 일치할 때만 실행 여부를 판단해 주세요.
   </p>
   <p>
-    <a href="https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.9.2-preview.1">
+    <a href="https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.10.0-preview.1">
       릴리스 정보와 체크섬 보기
     </a>
   </p>
@@ -194,14 +196,14 @@ ZIP을 압축 해제하고 `MonglePet.app`을 응용 프로그램 폴더로 이�
 
 ```powershell
 Get-FileHash `
-    "$env:USERPROFILE\Downloads\MonglePet-Windows-1.9.2.24-x64-Setup.exe" `
+    "$env:USERPROFILE\Downloads\MonglePet-Windows-1.10.0.25-x64-Setup.exe" `
     -Algorithm SHA256
 ```
 
 출력된 `Hash`가 아래 값과 정확히 같아야 한다.
 
 ```text
-50FA9B1923D1191C7BF07CF8B3E66267A46AA3383EC953F9C7CEA746E22A1AE4
+D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735
 ```
 
 ## macOS에서 SHA-256 확인

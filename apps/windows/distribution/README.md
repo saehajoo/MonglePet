@@ -1,22 +1,18 @@
 # MonglePet Windows 웹 배포
 
-## 게시 전 후보: 1.10.0 Preview 1
-
-Windows `1.10.0.25`를 `MonglePet Windows 1.10.0 Preview 1`로 준비했고 로컬 검증을 완료했다. 예정 태그는 `windows-v1.10.0-preview.1`이며 아직 생성·게시하지 않았다. 현재 공개 릴리스와 다운로드 링크는 아래 `1.9.2.24`를 유지한다.
-
-- [릴리스 노트 초안](releases/1.10.0-preview.1.md)
-- [버전·설치기·데이터 보존 검증 계획](../../../AGENTS/work_plans/tasks/2026-12-04-windows-1-10-0-preview-release.md)
-- 최종 설치기: 65,346,360 bytes, SHA-256 `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735`, 미서명.
-- 공개 예정 자산: `MonglePet-Windows-1.10.0.25-x64-Setup.exe`, `SHA256SUMS.txt`
-- 게시 전 결과를 사용자에게 제시하며, GitHub Pre-release와 원격 자산 검증은 별도 게시 단계다.
-
 ## 현재 게시된 Preview
 
-Windows `1.9.2.24`는 Git 태그 `windows-v1.9.2-preview.1`과 GitHub Pre-release `MonglePet Windows 1.9.2 Preview 1`로 게시했다. 최종 설치기 크기는 65,320,218 bytes이고 SHA-256은 `50FA9B1923D1191C7BF07CF8B3E66267A46AA3383EC953F9C7CEA746E22A1AE4`다.
+Windows `1.10.0.25`를 Git 태그 `windows-v1.10.0-preview.1`과 GitHub Pre-release `MonglePet Windows 1.10.0 Preview 1`로 게시했다. 소스 커밋은 `687ecb8729287c1a997092ab178c09c3785b83bb`이며 원격 태그의 peeled commit과 일치한다.
 
-- 릴리스: <https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.9.2-preview.1>
-- Windows·macOS 통합 웹 다운로드 화면 전달 자료: [`PREVIEW_DOWNLOAD_HANDOFF.md`](../../../AGENTS/guides/PREVIEW_DOWNLOAD_HANDOFF.md)
-- 자체 웹사이트 반영과 운영 서버 배포는 별도 웹 저장소·서버 담당 범위이며 이 저장소에서 직접 수행하지 않는다.
+- 릴리스: <https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.10.0-preview.1>
+- [릴리스 노트](releases/1.10.0-preview.1.md)
+- [빌드·설치·원격 자산 검증 결과](../../../AGENTS/work_plans/tasks/2026-12-04-windows-1-10-0-preview-release.md)
+- 설치기: `MonglePet-Windows-1.10.0.25-x64-Setup.exe`, 65,346,360 bytes, 미서명 x64
+- 설치기 SHA-256: `D98B1A19153C6EF13338150C711A6C4F01D28C407C58B34E0FF10FE5FD5C4735`
+- `SHA256SUMS.txt`: 108 bytes, SHA-256 `3DF4EBD2BAF86CD5434BB9DC8D607A4E7CB472076C7541180772EE260BDD77D6`
+- 게시된 두 자산을 다시 내려받아 로컬과 크기·해시 일치를 확인했다. 이전 Preview는 보존했다.
+- Windows·macOS 통합 다운로드 화면 전달 자료: [PREVIEW_DOWNLOAD_HANDOFF.md](../../../AGENTS/guides/PREVIEW_DOWNLOAD_HANDOFF.md)
+- 자체 웹사이트 반영과 운영 서버 배포는 별도 웹 저장소·서버 담당 범위다.
 
 ## 현재 첫 Preview: EXE 설치기
 
