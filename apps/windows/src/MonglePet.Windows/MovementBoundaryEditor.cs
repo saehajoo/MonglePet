@@ -24,6 +24,7 @@ public sealed class MovementBoundaryEditor : UserControl
     private readonly Button _revert = new() { Content = "되돌리기" };
     private readonly Button _reset = new() { Content = "전체 영역으로 초기화" };
     private MovementBoundaryDraft _draft = new(MovementBoundarySettings.Default);
+    internal bool HasDraft => _draft.IsDirty;
     private object? _target;
     private bool _refreshing;
     private IReadOnlyList<MonitorWorkArea> _screens = [];

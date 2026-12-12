@@ -22,6 +22,7 @@ public partial class App : Application
     private const string MainAppInstanceKey = "MonglePet.Main";
     private readonly string? _qaDataRoot = ReadQaDataRoot();
     internal bool IsQaMode => _qaDataRoot is not null;
+    internal PreviewUpdater? Updates { get; private set; }
     private Window? _window;
     private AppInstance? _appInstance;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcherQueue;
@@ -216,6 +217,11 @@ public partial class App : Application
         _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         bool isStartupLaunch = WindowsRunAtLoginCommand.IsStartupLaunch(
             commandLineArguments);
+        if (!IsPackaged && !IsQaMode)
+        {
+            Updates = new PreviewUpdater(CanInstallUpdate);
+            Updates.Changed += RefreshNotificationArea;
+        }
         var mainWindow = new MainWindow();
         _window = mainWindow;
         mainWindow.RunWhenContentReady(() => CompleteInitialLaunch(
@@ -260,6 +266,7 @@ public partial class App : Application
         InitializeOverlay();
         InitializeNotificationArea();
         _isRuntimeInitialized = true;
+        Updates?.Start();
         InitializationCompleted?.Invoke(this, EventArgs.Empty);
         if (isStartupLaunch)
         {
@@ -1007,6 +1014,15 @@ public partial class App : Application
         _settingsPersistence.SaveLatest();
     }
 
+    private bool CanInstallUpdate()
+    {
+        if (_isQuitting || !_isRuntimeInitialized || !SettingsStore.IsWritingEnabled ||
+            PetExportCoordinator.State.Status == PetPackageExportCoordinatorStatus.Running ||
+            _window is not MainWindow window || !window.PrepareForUpdate()) return false;
+        FlushSelectedPetSave();
+        return SettingsSaveFailureMessage == null;
+    }
+
     public void QuitApplication()
     {
         if (_isQuitting)
@@ -1015,6 +1031,7 @@ public partial class App : Application
         }
 
         _isQuitting = true;
+        Updates?.Dispose();
         FlushSelectedPetSave();
         if (_window is MainWindow mainWindow)
         {
@@ -1278,7 +1295,9 @@ public partial class App : Application
         }).ToList(),
         AreAllPetsPaused,
         ResourceWarning is not null,
-        SafeStartRecovery is not null);
+        SafeStartRecovery is not null,
+        Updates?.Release?.Number,
+        Updates?.Required == true);
 
     private void RefreshNotificationArea()
     {
@@ -1364,6 +1383,15 @@ public partial class App : Application
                 {
                     ShowSettings();
                 }
+                break;
+            case NotificationAreaCommand.ShowUpdate:
+                _dispatcherQueue?.TryEnqueue(() => Updates?.Show());
+                break;
+            case NotificationAreaCommand.InstallerQuit:
+                _dispatcherQueue?.TryEnqueue(() =>
+                {
+                    if (CanInstallUpdate()) QuitApplication();
+                });
                 break;
             case NotificationAreaCommand.Quit:
                 // The command originates in the notification area's native

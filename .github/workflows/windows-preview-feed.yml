@@ -1,0 +1,38 @@
+name: Publish signed Windows Preview feed
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'saehajoo/MonglePet' && github.event.release.prerelease && startsWith(github.event.release.tag_name, 'windows-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: windows-preview-feed
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
+      - name: Download the signed metadata and published installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$RELEASE_TAG" --pattern latest.json --pattern '*-x64-Setup.exe' --dir "$RUNNER_TEMP/release"
+      - name: Check signature, release tag, inherited threshold and installer
+        run: dotnet run --project apps/windows/tools/PreviewFeed -- verify "$RELEASE_TAG" "$RUNNER_TEMP/release"
+      - name: Publish verified metadata last
+        run: |
+          mkdir -p updates/windows
+          cp "$RUNNER_TEMP/release/latest.json" updates/windows/latest.json
+          git add -- updates/windows/latest.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish signed Windows feed for $RELEASE_TAG"
+          git push origin HEAD:main

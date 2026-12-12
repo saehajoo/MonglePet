@@ -10,6 +10,8 @@ public enum NotificationAreaCommand
     ToggleClickThrough,
     BringPetToCurrentScreen,
     OpenSettings,
+    ShowUpdate,
+    InstallerQuit,
     Quit,
 }
 
@@ -32,7 +34,9 @@ public sealed record NotificationAreaState(
     IReadOnlyList<NotificationAreaPetState> Pets,
     bool AreAllPetsPaused,
     bool HasResourceWarning = false,
-    bool IsSafeStart = false)
+    bool IsSafeStart = false,
+    Version? UpdateVersion = null,
+    bool UpdateRequired = false)
 {
     public NotificationAreaState(bool isPetAwake, string petDisplayName, bool isClickThrough)
         : this(
@@ -59,6 +63,12 @@ public static class NotificationAreaMenuModel
     {
         ArgumentNullException.ThrowIfNull(state);
         var items = new List<NotificationAreaMenuItem>();
+        if (state.UpdateVersion is { } version)
+        {
+            items.Add(new(NotificationAreaMenuItemKind.Command,
+                $"{(state.UpdateRequired ? "! 필수" : "● 권장")} 업데이트 {version}…", NotificationAreaCommand.ShowUpdate));
+            items.Add(new(NotificationAreaMenuItemKind.Separator));
+        }
         if (state.IsSafeStart)
         {
             items.Add(new(NotificationAreaMenuItemKind.Label, "안전 시작: 설정에서 복원을 선택하세요", IsEnabled: false));

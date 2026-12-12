@@ -183,6 +183,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    internal bool PrepareForUpdate() => RootFrame.Content is MainPage page && page.PrepareForUpdate();
+
     internal void PrepareForShutdown()
     {
         RootFrame.Loaded -= RootFrame_Loaded;

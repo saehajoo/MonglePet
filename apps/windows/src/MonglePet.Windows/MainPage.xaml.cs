@@ -110,6 +110,11 @@ public sealed partial class MainPage : Page
             if (Application.Current is App app)
             {
                 app.InitializationCompleted += App_InitializationCompleted;
+                if (app.Updates is { } updates)
+                {
+                    updates.Changed += RefreshUpdates;
+                    RefreshUpdates();
+                }
                 app.SettingsStateChanged += App_SettingsStateChanged;
                 app.SelectedPetInstanceChanged += App_SelectedPetInstanceChanged;
                 app.PetExportCoordinator.StateChanged += PetExportCoordinator_StateChanged;
@@ -128,6 +133,39 @@ public sealed partial class MainPage : Page
             PrepareForShutdown();
         };
         ActualThemeChanged += (_, _) => RefreshMovementSelectionCards();
+    }
+
+    private void CheckUpdate_Click(object sender, RoutedEventArgs e) => ((App)Application.Current).Updates?.Check();
+    private void ShowUpdate_Click(object sender, RoutedEventArgs e) => ((App)Application.Current).Updates?.Show();
+
+    private void RefreshUpdates()
+    {
+        if (((App)Application.Current).Updates is not { } updates) return;
+        UpdatePanel.Visibility = Visibility.Visible;
+        UpdateStatus.Text = updates.Status;
+        UpdateLastCheck.Text = updates.LastCheck;
+        UpdateDetails.Visibility = updates.Release == null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateHeading.Text = updates.Heading;
+        UpdateNotes.Text = updates.Release?.Notes ?? "";
+    }
+
+    private int pendingEdits;
+    private sealed class PendingEdit : IDisposable
+    {
+        private readonly MainPage owner;
+        internal PendingEdit(MainPage page) { owner = page; page.pendingEdits++; }
+        public void Dispose() => owner.pendingEdits--;
+    }
+
+    internal bool PrepareForUpdate()
+    {
+        if (pendingEdits != 0 || _remotePetImportState.IsBusy || _isEditingSpeechPhrase ||
+            IndividualBoundaryEditor.HasDraft || GlobalBoundaryEditor.HasDraft ||
+            Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Count != 0) return false;
+        FlushDisplaySave();
+        FlushMovementSave();
+        FlushSpeechSave();
+        return true;
     }
 
     internal void PrepareForShutdown()
@@ -156,6 +194,7 @@ public sealed partial class MainPage : Page
             app.SettingsStateChanged -= App_SettingsStateChanged;
             app.SelectedPetInstanceChanged -= App_SelectedPetInstanceChanged;
             app.PetExportCoordinator.StateChanged -= PetExportCoordinator_StateChanged;
+            if (app.Updates is { } updates) updates.Changed -= RefreshUpdates;
         }
         _petExportProgressDelayCancellation?.Cancel();
         _petExportProgressDelayCancellation?.Dispose();
@@ -375,6 +414,7 @@ public sealed partial class MainPage : Page
 
     private async void LoginLaunchToggle_Toggled(object sender, RoutedEventArgs e)
     {
+        using var pending = new PendingEdit(this);
         if (Application.Current is App { IsQaMode: true }) return;
         if (!_isLoaded || _isRefreshingLoginLaunch)
         {
@@ -764,6 +804,7 @@ public sealed partial class MainPage : Page
 
     private async void ImportPackageButton_Click(object sender, RoutedEventArgs e)
     {
+        using var pending = new PendingEdit(this);
         if (Application.Current is not App app || app.MainWindowHandle == IntPtr.Zero)
         {
             return;
@@ -949,22 +990,9 @@ public sealed partial class MainPage : Page
         ContentDialogResult result = await dialog.ShowAsync();
         if (requiresUpdate && result == ContentDialogResult.Primary)
         {
-            bool opened = false;
-            try
-            {
-                opened = await global::Windows.System.Launcher.LaunchUriAsync(
-                    new Uri(PetCompatibilityAdvisory.DownloadPageUrl));
-            }
-            catch
-            {
-            }
-            if (!opened)
-            {
-                ShowLibraryMessage(
-                    InfoBarSeverity.Warning,
-                    "다운로드 페이지를 열 수 없습니다",
-                    "인터넷 연결과 기본 브라우저 설정을 확인한 뒤 다시 시도해 주세요.");
-            }
+            if (((App)Application.Current).Updates is { } updates) updates.Check();
+            else ShowLibraryMessage(InfoBarSeverity.Warning, "업데이트 필요",
+                "현재 설치 채널에서 MonglePet을 업데이트한 뒤 다시 가져와 주세요.");
             return false;
         }
         return review.CanInstall && result == ContentDialogResult.Primary;
@@ -1008,6 +1036,7 @@ public sealed partial class MainPage : Page
 
     private async void ExportPackageButton_Click(object sender, RoutedEventArgs e)
     {
+        using var pending = new PendingEdit(this);
         if (Application.Current is not App app ||
             app.MainWindowHandle == IntPtr.Zero ||
             app.ActivePackage is null)
@@ -1773,6 +1802,7 @@ public sealed partial class MainPage : Page
         string? suggestedAnimationName = null,
         Func<PetAnimationEditorControl, Task<string>>? acceptAction = null)
     {
+        using var pending = new PendingEdit(this);
         try
         {
             var editor = new PetAnimationEditorControl();
@@ -2075,6 +2105,7 @@ public sealed partial class MainPage : Page
 
     private async Task RunPetEditAsync(string title, Func<Task<string>> operation)
     {
+        using var pending = new PendingEdit(this);
         try
         {
             string message = await operation();
@@ -2834,8 +2865,7 @@ public sealed partial class MainPage : Page
             Version? unpackagedVersion = Assembly.GetEntryAssembly()?.GetName().Version;
             return unpackagedVersion is null
                 ? "MonglePet 개발 빌드"
-                : $"MonglePet {unpackagedVersion.Major}.{unpackagedVersion.Minor}." +
-                  $"{unpackagedVersion.Build}";
+                : $"MonglePet {unpackagedVersion}";
         }
 
         try
@@ -4766,6 +4796,7 @@ public sealed partial class MainPage : Page
 
     private async Task ChooseExecutableApplication(App app)
     {
+        using var pending = new PendingEdit(this);
         if (app.MainWindowHandle == IntPtr.Zero)
         {
             return;

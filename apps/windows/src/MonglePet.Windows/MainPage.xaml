@@ -602,6 +602,16 @@
                     <StackPanel Spacing="4">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="앱 정보" />
                         <TextBlock x:Name="AppVersionText" Text="MonglePet 버전을 확인하는 중입니다." />
+                        <StackPanel x:Name="UpdatePanel" Spacing="8" Margin="0,8" Visibility="Collapsed">
+                            <TextBlock x:Name="UpdateLastCheck" Style="{StaticResource SettingsCaptionStyle}" />
+                            <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" />
+                            <StackPanel x:Name="UpdateDetails" Spacing="6" Visibility="Collapsed">
+                                <TextBlock x:Name="UpdateHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Name="UpdateNotes" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <Button Content="업데이트 보기" Click="ShowUpdate_Click" Style="{StaticResource AccentButtonStyle}" />
+                            </StackPanel>
+                            <Button Content="업데이트 확인" Click="CheckUpdate_Click" />
+                        </StackPanel>
                         <TextBlock
                             Style="{StaticResource SettingsCaptionStyle}"
                             Text="Windows 11에서 동작하는 네이티브 데스크톱 펫입니다. 설정과 활동 정보는 이 기기 안에 저장됩니다." />

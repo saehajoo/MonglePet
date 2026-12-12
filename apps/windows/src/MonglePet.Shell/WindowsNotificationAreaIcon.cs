@@ -69,6 +69,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
     private readonly uint _quitMessage;
     private nint _window;
     private nint _icon;
+    private nint _badge;
     private NotificationAreaState _state;
     private bool _disposed;
     private bool _iconAdded;
@@ -128,13 +129,20 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
     {
         ArgumentNullException.ThrowIfNull(state);
         ThrowIfDisposed();
+        bool changed = (_state.UpdateVersion is null) != (state.UpdateVersion is null)
+            || _state.UpdateRequired != state.UpdateRequired;
+        if (changed)
+        {
+            if (_badge != 0) DestroyIcon(_badge);
+            _badge = state.UpdateVersion is null ? 0 : UpdateBadge.Create(_icon, state.UpdateRequired);
+        }
         _state = state;
         if (!_iconAdded)
         {
             return;
         }
 
-        NotifyIconData data = CreateNotifyIconData(NifTip | NifGuid | NifShowTip);
+        NotifyIconData data = CreateNotifyIconData(NifTip | NifGuid | NifShowTip | (changed ? NifIcon : 0));
         if (!ShellNotifyIcon(NimModify, ref data))
         {
             throw Win32("notification area 아이콘 상태를 갱신하지 못했습니다.");
@@ -163,6 +171,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
             _window = 0;
         }
 
+        if (_badge != 0) DestroyIcon(_badge);
         if (_icon != 0)
         {
             _ = DestroyIcon(_icon);
@@ -204,7 +213,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
         Window = _window,
         Flags = flags,
         CallbackMessage = CallbackMessage,
-        Icon = _icon,
+        Icon = _badge != 0 ? _badge : _icon,
         Tip = Tooltip,
         Info = string.Empty,
         InfoTitle = string.Empty,
@@ -476,7 +485,7 @@ public sealed class WindowsNotificationAreaIcon : IDisposable
                     owner._onCommand(new NotificationAreaMenuItem(
                         NotificationAreaMenuItemKind.Command,
                         "MonglePet 종료",
-                        NotificationAreaCommand.Quit));
+                        NotificationAreaCommand.InstallerQuit));
                     return 0;
                 }
 

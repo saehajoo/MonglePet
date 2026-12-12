@@ -35,6 +35,21 @@ Get-FileHash '.\dist\windows-exe\<version>\MonglePet-Windows-<version>-x64-Setup
 
 업로드 순서는 버전별 Setup EXE와 SHA256SUMS를 먼저 올리고 다운로드 페이지 링크를 마지막에 교체한다. 새 버전은 기존 AppId를 유지한 설치기로 덮어 설치하며 제거는 앱 파일·바로가기·자동 실행만 정리하고 `%LOCALAPPDATA%\MonglePet` 데이터는 보존한다.
 
+## Windows Preview 업데이트 배포 절차
+
+공개된 1.10.0.25의 사용자는 업데이터 포함 버전을 직접 설치해야 한다. 이후 unpackaged x64 앱은 [Windows 전용 목록](https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/windows/latest.json)을 읽는다. 첫 게시 전에는 404가 정상이다. 기존 QA 모드와 MSIX는 조회하지 않는다. 마지막 조회와 건너뛴 빌드는 `%LOCALAPPDATA%\MonglePet.Updates\preview.json`에만 저장한다.
+
+1. 최신 main에서 앱 버전 네 번째 숫자를 이전 빌드보다 높인다. 설치기와 체크섬을 준비하고 저장소 루트에서 아래 명령을 실행한다. `$assets`는 새 설치기 디렉터리, `$notes`는 일반 텍스트 변경사항 파일이다. 이전 게시본이 있으면 반드시 그 서명 목록을 유지한 상태에서 실행한다.
+2. 기본 `recommended`는 이전 필수 하한을 상속한다. 승인된 필수 배포만 `required`를 사용하고 변경사항에 이유를 명시한다. 서명 도구는 현재 사용자의 내보내기 금지 CNG 키 `MonglePet.Windows.Preview.Feed.v1`과 앱에 고정한 공개 키를 대조한다. 키를 잃으면 기존 설치본이 새 키를 신뢰하지 못하므로 수동 재설치 경로가 필요하다. 키를 덮어쓰거나 CI에 올리지 않는다.
+
+```powershell
+dotnet run --project apps/windows/tools/PreviewFeed -- sign $tag $assets $version $notes recommended
+dotnet run --project apps/windows/tools/PreviewFeed -- verify $tag $assets
+```
+
+3. 확인과 게시 승인 후 `windows-vX.Y.Z-preview.N` GitHub Pre-release 초안에 EXE, SHA256SUMS.txt, 생성된 latest.json을 모두 올린 뒤 게시한다. 게시 이벤트에서 `windows-preview-feed.yml`이 원격 자산을 다시 받아 서명, 태그, 버전 증가, 필수 하한, 크기와 SHA-256을 검증한 뒤 main의 목록만 교체한다. 실패 시 이전 목록을 유지하고 원인 해소 후 재실행한다. raw 캐시 갱신 후 실제 앱 조회와 원격 파일 해시도 확인한다.
+4. 이 서명은 버전 정보와 EXE의 해시를 보호한다. EXE 자체의 Authenticode는 미적용이다. Windows 보안 경고를 유지하며 향후 코드 서명으로 전환할 때 예상 게시자와 인증서 검증을 함께 추가한다. 설치 마법사가 종료 요청을 보내면 편집·가져오기·내보내기·저장 문제를 먼저 해소한다. 마지막 페이지에서 실행 선택을 유지하면 새 프로세스가 시작된다.
+
 ## 향후 서명된 MSIX·App Installer 채널
 
 코드 서명 자격 증명이 준비되면 신뢰 가능한 코드 서명이 적용된 버전별 MSIX, 고정 URL의 App Installer 파일과 SHA-256 체크섬을 자동 업데이트 채널로 추가할 수 있다. 사용자 웹사이트가 기본 다운로드 화면을 제공하고 GitHub Releases는 같은 산출물의 버전 기록과 보조 다운로드 경로로 사용한다.
