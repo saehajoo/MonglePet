@@ -8,7 +8,7 @@
 
 | 상태 | 작업명 | 파일 | 마지막 갱신 |
 | --- | --- | --- | --- |
-| in_progress | Windows 1.11.0 Preview 1 준비 | `tasks/2026-12-12-windows-1-11-0-preview-release.md` | 2026-12-12 |
+| in_progress | Windows 1.11.0 Preview 1 게시 승인 대기 | `tasks/2026-12-12-windows-1-11-0-preview-release.md` | 2026-12-12 |
 | in_progress | Windows Preview 앱 업데이트 | `tasks/2026-12-12-windows-github-updates.md` | 2026-12-12 |
 | in_progress | GitHub 앱 업데이트·macOS 1.11.0 게시·Windows 인계 | `tasks/2026-12-12-github-updates.md` | 2026-12-12 |
 | done | Windows 1.10.0 공통 이동 범위 Preview 릴리스 | `tasks/2026-12-04-windows-1-10-0-preview-release.md` | 2026-12-04 |
