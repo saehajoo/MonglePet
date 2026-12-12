@@ -4,7 +4,7 @@
 
 ---
 
-`https://dev.mapleroom.kr/monglepet`에 MonglePet Windows `1.2.0 Preview`와 macOS `1.2.0 Preview` 다운로드 영역을 구현해 주세요.
+`https://dev.mapleroom.kr/monglepet`에 MonglePet Windows와 macOS의 최신 Preview 다운로드 영역을 구현해 주세요.
 
 ## 먼저 확인할 자료
 
@@ -38,6 +38,7 @@
 
 ### macOS
 
+- 1.11.0은 권장 업데이트입니다. 1.10.0 이하에서 한 번 직접 설치한 뒤부터 앱에서 새 버전을 확인하고 직접 설치를 선택할 수 있다고 안내합니다.
 - macOS 14 이상, Apple Silicon과 Intel Mac 지원을 표시합니다.
 - 일반 공개용이 아닌 `제한된 테스터용 Preview` 상태를 카드 제목 또는 눈에 띄는 상태 표식에 표시합니다.
 - Developer ID 미서명·Apple 미공증 상태임을 다운로드 전에 알립니다.

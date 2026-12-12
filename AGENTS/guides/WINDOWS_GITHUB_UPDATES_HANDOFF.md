@@ -4,7 +4,7 @@
 
 ## 목표와 현재 경계
 
-macOS는 Sparkle 2로 시작 시 확인, 일반 설정 수동 확인, 사용자 승인 후 내려받기·검증·교체·재시작을 구현했다. 격리된 로컬 시험 사본에서 권장 건너뛰기, 필수 보류·재알림과 승인 후 빌드 23→36 교체·재실행을 확인했다. GitHub 실배포 간 업데이트는 아직 검증하지 않았다. Windows 1.10.0.25 Preview는 기존 수동 설치 방식이다. Windows PC에서 `apps/windows/AGENTS.md`, `apps/windows/distribution/README.md`, `AGENTS/project/TESTING.md`와 이 문서를 읽고 별도 작업 계획을 작성한다.
+macOS는 Sparkle 2로 시작 시 확인, 일반 설정 수동 확인, 사용자 승인 후 내려받기·검증·교체·재시작을 구현했다. 격리된 로컬 시험 사본에서 권장 건너뛰기, 필수 보류·재알림과 승인 후 빌드 23→36 교체·재실행을 확인했다. macOS 1.11.0 (23) 권장 Preview의 공개 목록에서 격리 빌드 22는 권장, 23은 최신으로 판정했다. 게시 직후 GitHub의 압축 응답만 이전 목록을 반환한 사례가 있어 Windows에서도 캐시 갱신 후 실제 앱의 응답을 확인한다. 두 공개 버전 간 설치는 남아 있다. Windows 1.10.0.25 Preview는 기존 수동 설치 방식이다. Windows PC에서 `apps/windows/AGENTS.md`, `apps/windows/distribution/README.md`, `AGENTS/project/TESTING.md`와 이 문서를 읽고 별도 작업 계획을 작성한다.
 
 ## 공통 동작
 

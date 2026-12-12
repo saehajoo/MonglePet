@@ -23,7 +23,7 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 - 두 값이 바뀌면 `MonglePetVersionTests`의 기대값도 같은 커밋에서 갱신합니다.
 - `.monglepet` 패키지 스키마 버전은 앱 마케팅 버전과 별도로 관리합니다.
 
-현재 Preview 후보는 GitHub 앱 업데이트를 포함한 `1.11.0 (23)`입니다.
+현재 macOS Preview는 GitHub 앱 업데이트를 포함한 `1.11.0 (23)`입니다.
 기존 `1.10.0 (21)`에는 업데이터가 없어 첫 설치는 직접 해야 합니다.
 코드나 설정이 다시 바뀌면 빌드 번호와
 `MonglePetVersionTests` 기대값을 함께 올립니다.
@@ -51,7 +51,8 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 
 ## 현재 배포 상태
 
-- 최신 macOS `1.10.0 (21)` 공통 이동 범위·알파 판정·설정 UX/성능 Preview는 [macos-v1.10.0-preview.1](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.10.0-preview.1)로 게시했습니다. 소스 `00b45e3b13af4897e25759cd04222fadb47cde16`, Universal ZIP 11,793,817 bytes, SHA-256 `cf443b4d849436130ae3b94dac7cc4976ca01c049dbfc4e0b8c0c4c0a28157ff`입니다. 개인 Mac에서 단위 606 통과/1 skip, 관련 UI 3개 최종 통과, Debug·Release 빌드와 격리 실행·정상 종료·사용자 데이터 해시 보존, 원격 세 자산 바이트 일치 및 태그 대상을 검증했습니다. 다중 모니터 연결 해제/재연결·Intel 실기·실제 Applications 교체 설치는 미검증입니다.
+- 최신 macOS [1.11.0 (23) Preview 1](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.11.0-preview.1)은 2026-12-12에 게시한 권장 업데이트입니다. 소스 `cc4989e2854dae7284860b8212fe389ca49973ff`, Universal ZIP 12,953,580 bytes, SHA-256 `33d4165b7524b50fdcc8cbe33f395f293e23964abe48c63661408cff34667c84`입니다. Developer ID 서명과 Apple 공증은 없습니다. [게시 작업](https://github.com/saehajoo/MonglePet/actions/runs/48934063902)이 서명된 목록을 main의 `0603b71`로 반영했습니다. 공개 목록에서 격리 앱 빌드 22는 권장, 23은 최신으로 확인했습니다. 공개 릴리스 간 교체 설치는 후속 버전에서 확인합니다.
+- macOS `1.10.0 (21)` 공통 이동 범위·알파 판정·설정 UX/성능 Preview는 [macos-v1.10.0-preview.1](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.10.0-preview.1)로 게시했습니다. 소스 `00b45e3b13af4897e25759cd04222fadb47cde16`, Universal ZIP 11,793,817 bytes, SHA-256 `cf443b4d849436130ae3b94dac7cc4976ca01c049dbfc4e0b8c0c4c0a28157ff`입니다. 개인 Mac에서 단위 606 통과/1 skip, 관련 UI 3개 최종 통과, Debug·Release 빌드와 격리 실행·정상 종료·사용자 데이터 해시 보존, 원격 세 자산 바이트 일치 및 태그 대상을 검증했습니다. 다중 모니터 연결 해제/재연결·Intel 실기·실제 Applications 교체 설치는 미검증입니다.
 
 - macOS `1.3.0 (5)`는 태그 `macos-v1.3.0-preview.1`의 GitHub Pre-release로 게시했으며 ZIP, SHA-256과 빌드 manifest를 함께 제공합니다.
 - macOS `1.3.1 (6)` 이미지 편집 UI 보정 Preview는 태그 [`macos-v1.3.1-preview.1`](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.3.1-preview.1)로 보존합니다.
@@ -158,6 +159,9 @@ python3 apps/macos/Scripts/prepare-preview-feed.py \
    통과하면 작업용 GitHub 토큰의 `contents: write` 권한으로 `updates/macos/appcast.xml`
    한 파일만 main에 반영합니다. Actions 실행 결과와 원격 피드 바이트가 게시한 XML과
    같은지 확인합니다. GitHub 캐시로 인해 반영이 늦어질 수 있습니다.
+   일반 응답과 `curl --compressed` 응답을 모두 원본과 대조하세요. 1.11.0 게시 직후
+   압축 응답에서 이전 목록이 일시 반환됐습니다. 차이가 있으면 캐시 만료 뒤 같은
+   URL에서 다시 확인하고 이전 빌드와 현재 빌드의 판정을 모두 검증하세요.
 5. 브랜치 보호 등으로 게시가 실패하면 최신 main과 OpenSSL 3 환경에서 아래처럼
    새 디렉터리에 내려받아 검증합니다. 성공한 경우에만 XML 원본을 그대로
    `updates/macos/appcast.xml`로 복사하고 변경을 검토해 저장소 규칙에 따라 반영합니다.

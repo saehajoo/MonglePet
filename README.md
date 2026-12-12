@@ -119,8 +119,7 @@ MonglePet은 실행 중에 Dock 아이콘을 계속 표시하지 않습니다. �
 
 ### macOS 앱 업데이트
 
-업데이트 기능이 없는 1.10.0 이하에서는 이 기능을 포함한 첫 Preview가 게시된 뒤
-[GitHub Releases](https://github.com/saehajoo/MonglePet/releases)에서 macOS ZIP을 한 번 직접 설치하세요.
+1.10.0 이하에서는 [macOS 1.11.0 Preview 1](https://github.com/saehajoo/MonglePet/releases/tag/macos-v1.11.0-preview.1) 이상을 한 번 직접 설치하세요.
 이후 몽글펫은 시작할 때마다 한 번, 실행 중에는 24시간마다 GitHub에서 새 버전을 확인합니다.
 **설정 → 일반 → 앱 업데이트 → 업데이트 확인…**에서 직접 확인할 수도 있습니다.
 
