@@ -126,10 +126,10 @@ final class MonglePetVersionTests: XCTestCase {
 
         XCTAssertEqual(
             version.semanticVersion,
-            try XCTUnwrap(SemanticVersion("1.10.0"))
+            try XCTUnwrap(SemanticVersion("1.11.0"))
         )
-        XCTAssertEqual(version.buildNumber, "21")
-        XCTAssertEqual(version.displayText, "MonglePet 1.10.0 (21)")
+        XCTAssertEqual(version.buildNumber, "22")
+        XCTAssertEqual(version.displayText, "MonglePet 1.11.0 (22)")
     }
 
     func testAppIconCatalogContainsEveryMacRendition() throws {

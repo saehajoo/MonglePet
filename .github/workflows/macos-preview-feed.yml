@@ -1,0 +1,35 @@
+name: Publish signed macOS Preview feed
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'saehajoo/MonglePet' && github.event.release.prerelease && startsWith(github.event.release.tag_name, 'macos-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: macos-preview-feed
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - name: Download published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$RELEASE_TAG" --pattern '*.appcast.xml' --pattern '*-preview.zip' --dir "$RUNNER_TEMP/release"
+      - name: Verify feed and ZIP against the public key in the app
+        run: python3 apps/macos/Scripts/verify-preview-feed.py "$RELEASE_TAG" "$RUNNER_TEMP/release"
+      - name: Publish only the verified feed
+        run: |
+          cp "$RUNNER_TEMP/release/"*.appcast.xml updates/macos/appcast.xml
+          git add -- updates/macos/appcast.xml
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish signed feed for $RELEASE_TAG"
+          git push origin HEAD:main

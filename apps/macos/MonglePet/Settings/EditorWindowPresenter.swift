@@ -297,6 +297,7 @@ private final class EditorWindowController: NSWindowController, NSWindowDelegate
             backing: .buffered,
             defer: false
         )
+        window.identifier = NSUserInterfaceItemIdentifier("monglepet.editor.window")
         window.title = title
         window.contentViewController = NSHostingController(rootView: content)
         window.isReleasedWhenClosed = false

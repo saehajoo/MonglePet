@@ -31,6 +31,26 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/macos/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>+oz0HQCns+dDubp3ZroKnSZ6FPJZ/Hh16bLGP0s3VZk=</string>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>

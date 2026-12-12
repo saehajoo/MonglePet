@@ -24,3 +24,7 @@ NOTICE text eol=lf
 *.apng binary
 *.zip binary
 *.monglepet binary
+
+# Preserve the exact bytes covered by update signatures.
+updates/macos/appcast.xml -text
+updates/windows/*.sig -text

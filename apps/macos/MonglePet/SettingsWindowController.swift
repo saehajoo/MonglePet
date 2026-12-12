@@ -10,6 +10,8 @@ final class SettingsWindowController {
     private let remotePetImportRequestCenter: RemotePetImportRequestCenter
     private let remotePetImportService: RemotePetImportService
     private let presentationResourceCache: PetPresentationResourceCache
+    let updates = AppUpdates()
+    let packageExport = PetPackageExportCoordinator()
     private lazy var windowController = makeWindowController()
 
     init(
@@ -57,8 +59,10 @@ final class SettingsWindowController {
                 loginLaunchSettings: loginLaunchSettings,
                 runtimeControlSession: runtimeControlSession,
                 remotePetImportRequestCenter: remotePetImportRequestCenter,
-                remotePetImportService: remotePetImportService
+                remotePetImportService: remotePetImportService,
+                petPackageExportCoordinator: packageExport
             )
+            .environmentObject(updates)
             .environment(\.petPresentationResourceCache, presentationResourceCache)
         )
         window.isReleasedWhenClosed = false

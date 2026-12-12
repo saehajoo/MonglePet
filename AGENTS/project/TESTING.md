@@ -8,6 +8,13 @@
 - 코드 변경 후 가장 좁은 관련 테스트부터 실행하고 영향 범위에 따라 검증을 확장한다.
 - 시간 기반 로직은 실제 대기 대신 주입 가능한 시계로 검증한다.
 
+## GitHub 업데이트 (D-141)
+
+- `AppUpdateTests`에서 숫자 버전과 빌드 증가, 엉뚱한 저장소·채널·URL 차단, Sparkle 선택적 delegate 연결을 검증한다.
+- `testAppUpdatesAppearInGeneralSettingsWithoutCheckingDuringQA`는 일반 화면에 두 컨트롤이 있고 테스트 중 외부 요청이 비활성인지 확인한다.
+- 별도 bundle ID·임시 키·격리 저장소로 시작 자동 조회 → 보류 → 자동 확인 OFF → 수동 확인 → 다운로드 → 설치 및 재시작 → 새 빌드 및 최신 상태를 확인한다. 손상된 ZIP·서명, 오프라인, 취소, 편집/저장 실패와 데이터 보존도 확인한다. 배포 피드에 시험용 키나 빌드를 게시하지 않는다.
+- 실배포 검증은 `apps/macos/DISTRIBUTION.md`와 Windows 인계의 플랫폼별 조건을 따른다.
+
 ## 공통 이동 범위·겹침 판정 회귀 (D-139)
 
 - `GlobalMovementBoundaryTests`: v16→v17 전체 fixture, 저장/세션 왕복, 개별 값 보존, 공통 우선(교집합 아님), 모니터 해제/재연결, 고정 펫 위치 유지.

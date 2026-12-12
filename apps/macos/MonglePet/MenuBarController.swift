@@ -19,6 +19,8 @@ final class MenuBarController: NSObject {
     private let onEnterSafeMode: () -> Void
     private let onOpenSettings: () -> Void
     private let onQuit: () -> Void
+    var onShowUpdate: (() -> Void)?
+    private var updateVersion: String?
     private var pets: [MenuBarPetState]
     private var isAllPaused: Bool
     private var resourceWarning: PetResourceWarning?
@@ -62,6 +64,18 @@ final class MenuBarController: NSObject {
     func stop() {
         statusItem.menu = nil
         NSStatusBar.system.removeStatusItem(statusItem)
+    }
+
+    func showUpdateReminder(_ version: String?) {
+        guard updateVersion != version else { return }
+        updateVersion = version
+        statusItem.button?.title = version == nil ? "" : " •"
+        statusItem.button?.toolTip = version.map { "몽글펫 \($0) 업데이트 가능" } ?? "MonglePet"
+        rebuildMenu()
+    }
+
+    @objc private func showUpdate() {
+        onShowUpdate?()
     }
 
     func setPets(_ pets: [MenuBarPetState]) {
@@ -162,6 +176,16 @@ final class MenuBarController: NSObject {
         }
 
         menu.addItem(.separator())
+
+        if let updateVersion {
+            let update = NSMenuItem(
+                title: "몽글펫 \(updateVersion) 업데이트 보기…",
+                action: #selector(showUpdate),
+                keyEquivalent: ""
+            )
+            update.target = self
+            menu.addItem(update)
+        }
 
         let settingsItem = NSMenuItem(
             title: "설정…",

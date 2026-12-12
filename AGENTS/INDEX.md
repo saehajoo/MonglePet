@@ -26,6 +26,7 @@
 | 문서 | 역할 | 상태 |
 | --- | --- | --- |
 | `guides/DEVELOPMENT_WORKFLOW.md` | 큰 작업의 계획·구현·검증 절차 | active |
+| `guides/WINDOWS_GITHUB_UPDATES_HANDOFF.md` | GitHub 앱 업데이트와 Windows 설치기·검증 인계 | active |
 | `guides/WINDOWS_MOVEMENT_BOUNDARY_HANDOFF.md` | 공통 이동 범위 schema-v17·범위 미리보기·겹침 흐리기 Windows 인계 | active |
 | `guides/WEB_COMMUNITY_HANDOFF.md` | 별도 웹 커뮤니티 저장소의 초기 설계·보안·인계 지침 | draft |
 | `guides/WEB_COMMUNITY_SERVER_PROMPT.md` | 별도 웹 서버 담당자에게 전달할 복사 가능한 구현 프롬프트 | active |

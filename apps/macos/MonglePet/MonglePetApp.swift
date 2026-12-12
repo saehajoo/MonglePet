@@ -62,6 +62,9 @@ final class MonglePetAppDelegate: NSObject, NSApplicationDelegate {
             )
             coordinator.start(openSettingsOnLaunch: isOpeningSettingsForUITest)
             self.coordinator = coordinator
+            if !isUITesting && NSClassFromString("XCTestCase") == nil {
+                coordinator.startUpdates()
+            }
             if isOpeningImageEditorForUITest {
                 openPNGEditorForUITest()
             }

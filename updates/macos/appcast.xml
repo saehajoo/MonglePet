@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>MonglePet macOS Preview</title>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: Jkoan50vM9b3LVS3y4+LcdZ2w0DSwyW0YICpJ6ugIVrcZHMlYVjXRtD1LBCMU5pNHHZO4JA5OxkKF2jZT7vpCA==
+length: 461
+-->

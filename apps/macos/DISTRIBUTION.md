@@ -5,8 +5,8 @@
 
 아래 명령은 저장소 루트에서 실행합니다.
 
-- **Preview ZIP**: 미서명·미공증 제한 테스트 파일
-- **Developer ID DMG**: Developer ID로 서명하고 Apple 공증을 완료한 배포 파일
+- **Preview ZIP**은 ad-hoc 서명한 제한 테스트 파일입니다. Developer ID 서명과 Apple 공증은 없습니다.
+- **Developer ID DMG**는 Developer ID로 서명하고 Apple 공증을 완료한 배포 파일입니다.
 
 DMG는 설치용 컨테이너일 뿐 앱의 신뢰를 만들지 않습니다. 일반 사용자에게
 DMG를 배포하려면 내부 앱과 최종 DMG의 올바른 서명, Hardened Runtime,
@@ -15,7 +15,7 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 ## 버전 정책
 
 - `MARKETING_VERSION`은 사용자에게 보이는 Preview 버전입니다.
-- `CURRENT_PROJECT_VERSION`은 같은 버전 안의 빌드 번호입니다.
+- `CURRENT_PROJECT_VERSION`은 앱 빌드 번호입니다. 새 버전에서도 이전보다 큰 값을 사용합니다.
 - 테스트나 검토로 코드·설정이 바뀐 새 배포 후보를 만들 때마다 빌드 번호를
   올립니다.
 - 사용자에게 새 Preview를 게시할 때 변경 범위에 맞춰 SemVer
@@ -23,8 +23,8 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 - 두 값이 바뀌면 `MonglePetVersionTests`의 기대값도 같은 커밋에서 갱신합니다.
 - `.monglepet` 패키지 스키마 버전은 앱 마케팅 버전과 별도로 관리합니다.
 
-현재 Preview 후보는 공통 이동 범위·알파 겹침 판정·설정 UX/성능 개선과
-schema-v17을 포함한 `1.10.0 (21)`입니다.
+현재 Preview 후보는 GitHub 앱 업데이트를 포함한 `1.11.0 (22)`입니다.
+기존 `1.10.0 (21)`에는 업데이터가 없어 첫 설치는 직접 해야 합니다.
 코드나 설정이 다시 바뀌면 빌드 번호와
 `MonglePetVersionTests` 기대값을 함께 올립니다.
 
@@ -72,7 +72,7 @@ schema-v17을 포함한 `1.10.0 (21)`입니다.
 - 회사 Mac에서는 소스·문서·자동 검증까지만 완료합니다.
 - 실제 Preview ZIP 또는 Developer ID DMG 생성과 최종 설치 검증은 개인
   Mac의 깨끗한 `main`에서 진행합니다.
-- Apple Developer Program과 Developer ID 준비 전에는 미서명 Preview ZIP만
+- Apple Developer Program과 Developer ID 준비 전에는 ad-hoc Preview ZIP만
   제한된 테스터에게 제공합니다.
 - 일반 사용자 공개 배포는 Developer ID 서명·Apple 공증·티켓 부착을 마친
   DMG만 사용합니다.
@@ -88,14 +88,15 @@ schema-v17을 포함한 `1.10.0 (21)`입니다.
 3. 앱의 버전·빌드 번호와 Git 커밋을 기록합니다.
 4. 공개 README, 소스 라이선스, 자산 라이선스와 제3자 고지를 검토합니다.
 
-## 미서명 Preview ZIP
+## 제한 테스트용 Preview ZIP
 
 ```sh
 apps/macos/Scripts/build-preview-zip.zsh
 ```
 
-스크립트는 Release 앱을 코드서명 없이 빌드하고 `dist/`에 다음 파일을
-생성합니다.
+스크립트는 Release 앱을 빌드하고 고지를 포함한 다음 `sign-preview-app.zsh`로
+Sparkle 도우미, 프레임워크와 앱을 안쪽부터 ad-hoc 서명합니다. 압축 전에
+모든 아키텍처의 서명을 검증하고 `dist/`에 다음 파일을 생성합니다.
 
 - `MonglePet-<version>-build.<build>-preview.zip`
 - 같은 이름의 `.sha256`
@@ -109,16 +110,59 @@ apps/macos/Scripts/build-preview-zip.zsh
 있습니다.
 
 최종 파일은 별도 위치에서 다시 압축 해제해 버전 표시, 앱 실행, 설정 열기,
-기본 펫 표시를 확인합니다. 미서명 파일은 정식 배포물로 표시하지 않습니다.
+기본 펫 표시를 확인합니다. Preview는 신뢰할 수 있는 배포자 인증과 Apple 공증을
+받지 않았으므로 정식 배포물로 표시하지 않습니다.
 
-개인 Mac에서 검증을 마치면 GitHub Release에 다음 세 파일을 함께 올립니다.
+## GitHub Preview 업데이트 게시 (D-141)
 
-- `MonglePet-1.10.0-build.21-preview.zip`
-- `MonglePet-1.10.0-build.21-preview.zip.sha256`
-- `MonglePet-1.10.0-build.21-preview.manifest.txt`
+앱은 [서명한 macOS 피드](https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/macos/appcast.xml)를
+읽고 사용자가 선택한 경우 GitHub Pre-release의 전체 ZIP을 내려받습니다.
+최초 피드는 서명된 빈 목록입니다. GitHub Pages 설정이나 메이플룸 서버는 필요 없습니다.
 
-Release 설명에는 미서명·미공증 Preview라는 점, 지원 macOS 버전, 설치 후
-첫 실행 확인 방법과 알려진 제한을 명시합니다.
+1. 배포 Mac의 키체인에 있는 Sparkle Ed25519 계정 `kr.mapleroom.MonglePet.preview`를
+   유지합니다. 공개 키는 `MonglePet-Info.plist`의 `SUPublicEDKey`입니다. Mac을 교체하기 전에
+   개인 키의 안전한 백업과 복구 가능 여부를 확인합니다. 개인 키를 저장소·Actions·로그에
+   넣거나 매번 새로 발급하면 안 됩니다. 키 분실 시 기존 앱이 새 서명을 신뢰하지 못합니다.
+2. 최신 main에서 위 ZIP을 준비하고 UTF-8 일반 텍스트로 변경 요약을 작성합니다.
+   아래 예제에서 Xcode의 실제 Sparkle 도구 위치와 요약 파일 경로를 지정합니다.
+
+```sh
+python3 apps/macos/Scripts/prepare-preview-feed.py \
+  dist/MonglePet-1.11.0-build.22-preview.zip \
+  macos-v1.11.0-preview.1 /path/to/plain-summary.txt \
+  --bin /path/to/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin
+```
+
+3. 스크립트가 기존 피드 서명과 빌드 증가, 번들·태그 일치를 확인하고 ZIP과 새 XML에
+   각각 서명합니다. 해당 소스 커밋의 macOS 태그로 GitHub Release 초안을 만들고
+   다음 네 자산을 모두 첨부한 뒤 **Pre-release**로 게시합니다. 설명에는 지원 macOS,
+   Developer ID 미서명·미공증, 최초 설치와 알려진 제한을 포함합니다.
+
+   - `MonglePet-1.11.0-build.22-preview.zip`
+   - `MonglePet-1.11.0-build.22-preview.zip.sha256`
+   - `MonglePet-1.11.0-build.22-preview.manifest.txt`
+   - `MonglePet-1.11.0-build.22-preview.appcast.xml`
+
+4. `.github/workflows/macos-preview-feed.yml`은 macOS Pre-release 게시 시 ZIP과 XML을
+   다시 받아 공개 키로 두 서명을 검증합니다. 태그·URL·파일명·길이와 버전 검사를
+   통과하면 작업용 GitHub 토큰의 `contents: write` 권한으로 `updates/macos/appcast.xml`
+   한 파일만 main에 반영합니다. Actions 실행 결과와 원격 피드 바이트가 게시한 XML과
+   같은지 확인합니다. GitHub 캐시로 인해 반영이 늦어질 수 있습니다.
+5. 브랜치 보호 등으로 게시가 실패하면 최신 main과 OpenSSL 3 환경에서 아래처럼
+   새 디렉터리에 내려받아 검증합니다. 성공한 경우에만 XML 원본을 그대로
+   `updates/macos/appcast.xml`로 복사하고 변경을 검토해 저장소 규칙에 따라 반영합니다.
+   서명한 XML을 편집하거나 기존 태그와 ZIP을 덮어쓰지 않습니다.
+
+```sh
+tag=macos-v1.11.0-preview.1
+assets=$(mktemp -d)
+gh release download "$tag" --pattern '*.appcast.xml' --pattern '*-preview.zip' --dir "$assets"
+python3 apps/macos/Scripts/verify-preview-feed.py "$tag" "$assets"
+```
+
+6. 업데이터가 들어 있는 이전 Preview를 별도 계정에 설치해 시작·수동 확인,
+   취소·재시도, 설치와 재시작, 펫·설정 보존, 새 빌드 번호와 최신 상태를 검증합니다.
+   Developer ID 배포 전환 시 별도 채널, 서명과 데이터 경로 호환성을 다시 검증합니다.
 
 ## Developer ID DMG
 

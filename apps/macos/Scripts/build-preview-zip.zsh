@@ -8,7 +8,7 @@ repo_root=${macos_root:h:h}
 output_dir=${OUTPUT_DIR:-"$repo_root/dist"}
 source_packages_dir=${SOURCE_PACKAGES_DIR:-}
 
-for tool in git xcodebuild ditto shasum; do
+for tool in git xcodebuild ditto shasum codesign; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         print -u2 "필요한 명령을 찾을 수 없습니다: $tool"
         exit 1
@@ -79,6 +79,9 @@ for notice in LICENSE NOTICE ASSET_LICENSE.md THIRD_PARTY_NOTICES.md; do
     cp "$repo_root/$notice" "$legal_dir/$notice"
 done
 
+# Sign last, including Legal and the embedded Sparkle helpers.
+zsh "$script_dir/sign-preview-app.zsh" "$app_path"
+
 ditto -c -k --sequesterRsrc --keepParent "$app_path" "$zip_path"
 (
     cd "$output_dir"
@@ -88,7 +91,7 @@ ditto -c -k --sequesterRsrc --keepParent "$app_path" "$zip_path"
 {
     print "product=MonglePet"
     print "channel=preview"
-    print "signed=no"
+    print "signed=ad-hoc"
     print "notarized=no"
     print "version=$version"
     print "build=$build"

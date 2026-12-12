@@ -350,6 +350,24 @@ final class AppCoordinator: NSObject {
         }
     }
 
+    func startUpdates() {
+        let updates = settingsWindowController.updates
+        menuBarController?.onShowUpdate = { [weak updates] in updates?.check() }
+        updates.onReminder = { [weak self] version in
+            self?.menuBarController?.showUpdateReminder(version)
+        }
+        updates.start { [weak self] in
+            guard let self, !petLibrarySession.isImporting, !petLibrarySession.isExporting,
+                  !settingsWindowController.packageExport.isPreparing,
+                  !NSApp.windows.contains(where: {
+                      ($0.identifier?.rawValue == "monglepet.editor.window" && ($0.isVisible || $0.isMiniaturized)) ||
+                      ($0.identifier?.rawValue == "monglepet.settings.window" && $0.attachedSheet != nil)
+                  }) else { return false }
+            // A newer schema may be read-only precisely because an update is needed.
+            return !settingsSession.isWritingEnabled || settingsSession.persistCurrentSettings()
+        }
+    }
+
     func stop() {
         workspaceNotificationCenter.removeObserver(
             self,

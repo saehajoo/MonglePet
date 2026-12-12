@@ -144,6 +144,19 @@ final class MonglePetUITests: XCTestCase {
     }
 
     @MainActor
+    func testAppUpdatesAppearInGeneralSettingsWithoutCheckingDuringQA() throws {
+        let app = XCUIApplication()
+        app.launchArguments.append("--ui-testing-open-settings")
+        app.launch()
+        selectSettingsDestination("monglepet.settings.navigation.general", in: app)
+        let check = app.buttons["monglepet.settings.checkForUpdates"]
+        XCTAssertTrue(check.waitForExistence(timeout: 5))
+        XCTAssertFalse(check.isEnabled)
+        XCTAssertTrue(app.descendants(matching: .any)["monglepet.settings.automaticUpdates"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["monglepet.settings.appVersion"].exists)
+    }
+
+    @MainActor
     func testSettingsWindowOpens() throws {
         let app = XCUIApplication()
         app.launchArguments.append("--ui-testing-open-settings")

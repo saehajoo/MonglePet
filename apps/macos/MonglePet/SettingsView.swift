@@ -11,8 +11,7 @@ struct SettingsView: View {
     @ObservedObject var remotePetImportRequestCenter: RemotePetImportRequestCenter
     let remotePetImportService: RemotePetImportService
     @State private var destination = SettingsDestination.myPets
-    @StateObject private var petPackageExportCoordinator =
-        PetPackageExportCoordinator()
+    @ObservedObject var petPackageExportCoordinator: PetPackageExportCoordinator
 
     var body: some View {
         NavigationSplitView {
@@ -361,7 +360,7 @@ private enum SettingsDestination: Hashable {
 }
 
 @MainActor
-private final class PetPackageExportCoordinator: ObservableObject {
+final class PetPackageExportCoordinator: ObservableObject {
     @Published private(set) var value: PetPackageExportProgress?
     @Published private(set) var isPreparing = false
     @Published private(set) var showsProgress = false
@@ -711,6 +710,12 @@ private struct MyPetsSettingsView: View {
 }
 
 private struct PetImportSheetView: View {
+    private enum ReviewAction {
+        case install(PetPackageImportReview)
+        case checkForUpdates
+    }
+
+    @EnvironmentObject private var updates: AppUpdates
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var settingsSession: AppSettingsSession
     @ObservedObject var petLibrarySession: PetLibrarySession
@@ -718,7 +723,7 @@ private struct PetImportSheetView: View {
         RemotePetImportRequestCenter
     let remotePetImportService: RemotePetImportService
     @State private var importReview: PetPackageImportReview?
-    @State private var pendingImportAction: PetImportAction?
+    @State private var pendingImportAction: ReviewAction?
     @State private var remotePetURLText = ""
     @State private var isImportingRemotePet = false
     @State private var remoteImportErrorMessage: String?
@@ -783,8 +788,9 @@ private struct PetImportSheetView: View {
                 review: review,
                 allowsInstallation: settingsSession.isWritingEnabled,
                 onInstall: {
-                    pendingImportAction = PetImportAction(review: review)
-                }
+                    pendingImportAction = .install(review)
+                },
+                onUpdate: { pendingImportAction = .checkForUpdates }
             )
         }
         .onAppear(perform: performPendingRemoteImportRequest)
@@ -921,12 +927,15 @@ private struct PetImportSheetView: View {
             return
         }
         pendingImportAction = nil
-        let succeeded = petLibrarySession.installReviewedPackage(
-            action.review
-        )
-        cleanupRemoteImportIfFinished()
-        if succeeded {
+        switch action {
+        case .install(let review):
+            let succeeded = petLibrarySession.installReviewedPackage(review)
+            cleanupRemoteImportIfFinished()
+            if succeeded { dismiss() }
+        case .checkForUpdates:
+            cleanupRemoteImportTemporaryDirectory()
             dismiss()
+            updates.check()
         }
     }
 
@@ -1879,6 +1888,7 @@ private struct PetAnimationListView: View {
 }
 
 private struct GeneralSettingsView: View {
+    @EnvironmentObject private var updates: AppUpdates
     @ObservedObject var settingsSession: AppSettingsSession
     @ObservedObject var loginLaunchSettings: LoginLaunchSettings
 
@@ -1924,6 +1934,8 @@ private struct GeneralSettingsView: View {
                     )
                 }
             }
+
+            AppUpdateSection(updates: updates)
 
             Section("앱 정보") {
                 LabeledContent(
@@ -2082,12 +2094,13 @@ private struct PetImportAction {
 
 private struct PetPackageImportReviewView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var updates: AppUpdates
     @State private var showsDetails = false
 
     let review: PetPackageImportReview
     let allowsInstallation: Bool
     let onInstall: () -> Void
+    let onUpdate: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -2150,17 +2163,17 @@ private struct PetPackageImportReviewView: View {
                 Spacer()
                 if review.requiresAppUpdate {
                     Button {
-                        openURL(
-                            URL(string: "https://mapleroom.kr/monglepet/download")!
-                        )
+                        onUpdate()
+                        dismiss()
                     } label: {
                         Label(
-                            "MonglePet 업데이트",
-                            systemImage: "arrow.up.right.square"
+                            "업데이트 확인…",
+                            systemImage: "arrow.triangle.2.circlepath"
                         )
                     }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(!updates.canCheck)
                     .accessibilityIdentifier("monglepet.import.updateApp")
                 } else if review.canInstall {
                     Button("펫 추가") {
@@ -6021,8 +6034,10 @@ private struct TransparencyGridView: View {
         ),
         runtimeControlSession: PetRuntimeControlSession(),
         remotePetImportRequestCenter: RemotePetImportRequestCenter(),
-        remotePetImportService: RemotePetImportService()
+        remotePetImportService: RemotePetImportService(),
+        petPackageExportCoordinator: PetPackageExportCoordinator()
     )
+    .environmentObject(AppUpdates())
 }
 
 @MainActor
