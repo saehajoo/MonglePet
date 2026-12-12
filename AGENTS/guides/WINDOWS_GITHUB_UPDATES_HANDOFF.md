@@ -1,8 +1,8 @@
 # GitHub 앱 업데이트 Windows 인계
 
-2026-12-12 · D-141 · D-142 · Windows 구현 후 공개 검증 대기
+2026-12-12 · D-141 · D-142 · Windows 1.11.0.26 게시 및 공개 목록 검증 완료
 
-아래는 최초 인계 기준이다. 실제 Windows 진행 상황은 [작업 계획](../work_plans/tasks/2026-12-12-windows-github-updates.md), 운영 키와 GitHub 게시 순서는 [Windows 배포 절차](../../apps/windows/distribution/README.md)를 따른다. 기존 1.10.0.25에는 업데이터가 없다.
+아래는 최초 인계 기준이다. 실제 Windows 진행 상황은 [작업 계획](../work_plans/tasks/2026-12-12-windows-github-updates.md), 운영 키와 GitHub 게시 순서는 [Windows 배포 절차](../../apps/windows/distribution/README.md)를 따른다. 기존 1.10.0.25에는 업데이터가 없다. [첫 공개 버전](../work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md) 이후 공개 버전 간 교체는 후속 QA다.
 
 ## 목표와 현재 경계
 
@@ -21,7 +21,7 @@ macOS는 Sparkle 2로 시작 시 확인, 일반 설정 수동 확인, 사용자 
 
 ## Windows Preview 계약 제안
 
-고정 주소는 `https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/windows/latest.json`으로 한다. 아직 게시되지 않은 경로다. 한 파일에 서명과 원문을 함께 넣어 부분 갱신을 막는다. 외부 JSON은 `payload`와 `signature` 두 Base64 필드로 구성한다. Windows 전용 공개 키를 앱에 고정하고 디코딩한 UTF-8 원본 바이트의 서명을 먼저 확인한다. 예를 들어 .NET ECDSA P-256/SHA-256, IEEE P1363 고정 길이 서명을 사용한다. macOS 서명 키를 재사용하지 않는다. 아래는 payload 예시로 실제 업데이트에 사용할 수 없다.
+고정 주소는 `https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/windows/latest.json`으로 한다. 2026-12-12 첫 서명 목록을 게시했다. 한 파일에 서명과 원문을 함께 넣어 부분 갱신을 막는다. 외부 JSON은 `payload`와 `signature` 두 Base64 필드로 구성한다. Windows 전용 공개 키를 앱에 고정하고 디코딩한 UTF-8 원본 바이트의 서명을 먼저 확인한다. 예를 들어 .NET ECDSA P-256/SHA-256, IEEE P1363 고정 길이 서명을 사용한다. macOS 서명 키를 재사용하지 않는다. 아래는 payload 예시로 실제 업데이트에 사용할 수 없다.
 
 ```json
 {

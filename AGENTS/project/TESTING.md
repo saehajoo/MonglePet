@@ -1173,16 +1173,16 @@ UI 테스트는 앱 실행과 접근성 자동화가 가능한 macOS 세션에�
 마지막 갱신: 2026-09-09
 
 
-## Windows 1.11.0 Preview 1 후보 검증 (2026-12-12)
+## Windows 1.11.0 Preview 1 게시 검증 (2026-12-12)
 
-- [후보 검증 기록](../work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md) 기준 다운로드·배포 계약 14건, 최종 Debug·Release 각 412건, 빌드 경고·오류 0건. 모의 전송·설치기 대기 검사 6건으로 종료 취소와 시간 초과 구분, 재시도와 중복 종료를 확인했다.
+- [릴리스 검증 기록](../work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md) 기준 다운로드·배포 계약 14건, 최종 Debug·Release 각 412건, 빌드 경고·오류 0건. 모의 전송·설치기 대기 검사 6건으로 종료 취소와 시간 초과 구분, 재시도와 중복 종료를 확인했다.
 - 최종 publish에서 `--qa-data-root <격리 경로> --qa-movement-smoke`로 WinUI 60건 통과. 미적용 편집, 파일 잠금으로 발생한 저장 실패 시 설치 보류, 복구 후 재시도를 포함한다. 실제 설치본 1.10.0.25에서 로컬 후보 1.11.0.26으로 교체 후 배포 파일 554개와 사용자 데이터 105개 해시를 대조했다.
 
 ## Windows Preview 앱 업데이트 검증 (2026-12-12)
 
 - 저장소 루트에서 `dotnet test apps/windows/tests/MonglePet.Core.Tests --filter FullyQualifiedName~PreviewFeedTests`와 `dotnet test apps/windows/tests/MonglePet.Shell.Tests --filter FullyQualifiedName~PreviewClientTests`를 실행한다. Debug·Release 빌드 후 각 구성에서 `dotnet test apps/windows/MonglePet.slnx -c <구성> --no-build`로 확장한다.
 - 2026-12-12 두 구성 빌드 경고·오류 0, 각 410건 통과. Activity 27, Core 93, Packages 30, PetLibrary 107, Settings 113, Shell 40. 공개 Windows 1.10.0.25 설치기를 실제 다운로드 코드로 받아 검증했다.
-- [격리 시험 기록](../work_plans/tasks/2026-12-12-windows-github-updates.md)에서 취소 후 26 유지와 사용자 승인 후 26→27 교체·1회 재시작을 각각 확인했다. 새 버전은 펫 5마리를 복원하고 최신으로 판정했다. 설치 파일 554개가 27 빌드와 일치하고 기존 앱 556개 및 원본·시험 사본 각 84개 파일을 보존했다. 후속 수정 및 검증은 [1.11.0 후보 기록](../work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md)을 따른다. 별도 Windows 계정, 로그인 실행, 절전 복귀와 공개 버전 간 설치는 남았다. GitHub Actions의 게시 검증은 릴리스 승인 후 진행한다.
+- [격리 시험 기록](../work_plans/tasks/2026-12-12-windows-github-updates.md)에서 취소 후 26 유지와 사용자 승인 후 26→27 교체·1회 재시작을 각각 확인했다. 새 버전은 펫 5마리를 복원하고 최신으로 판정했다. 설치 파일 554개가 27 빌드와 일치하고 기존 앱 556개 및 원본·시험 사본 각 84개 파일을 보존했다. 후속 수정 및 검증은 [1.11.0 후보 기록](../work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md)을 따른다. 별도 Windows 계정, 로그인 실행, 절전 복귀와 공개 버전 간 설치는 남았다. [Windows 게시 작업](https://github.com/saehajoo/MonglePet/actions/runs/48964779404)이 성공했다. 세 원격 파일의 해시와 서명된 공개 목록을 대조했으며 실제 배포 모듈로 빌드 26의 최신 판정과 설치기 다운로드·검증을 확인했다.
 
 ## Windows 1.10.0 Preview 게시 검증 (2026-12-04)
 

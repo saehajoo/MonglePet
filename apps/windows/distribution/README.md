@@ -1,12 +1,16 @@
 # MonglePet Windows 웹 배포
 
-## 게시 승인 대기 중인 Windows 1.11.0 Preview 1
+## 현재 게시된 Windows 1.11.0 Preview 1
 
-[릴리스 노트](releases/1.11.0-preview.1.md) · [후보 빌드 및 설치 검증](../../../AGENTS/work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md)
+[릴리스 노트](releases/1.11.0-preview.1.md) · [빌드·설치·원격 검증](../../../AGENTS/work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md)
 
-후보는 `1.11.0.26`이며 첫 권장 배포로 준비한다. 공개 목록은 승인 후 GitHub Actions가 교체한다. 로컬 시험용 27 빌드는 게시하지 않는다.
+[GitHub Pre-release](https://github.com/saehajoo/MonglePet/releases/tag/windows-v1.11.0-preview.1)로 `1.11.0.26`을 게시했다. 원격 태그는 빌드 커밋 `d0cbef6d75ea777b2047f6b258f7b67bcd830451`을 가리킨다. 첫 권장 업데이트로 필수 하한은 0이다.
 
-## 현재 게시된 Preview
+- [Windows x64 설치기](https://github.com/saehajoo/MonglePet/releases/download/windows-v1.11.0-preview.1/MonglePet-Windows-1.11.0.26-x64-Setup.exe) 65,375,945바이트, SHA-256 `FE3E0271A1A50FB0DD149B4730734BC0E4E9EDA41586B653FDDE0D5953538328`
+- [체크섬](https://github.com/saehajoo/MonglePet/releases/download/windows-v1.11.0-preview.1/SHA256SUMS.txt)과 [서명된 목록](https://github.com/saehajoo/MonglePet/releases/download/windows-v1.11.0-preview.1/latest.json)을 포함해 세 자산의 원격 해시를 확인했다. 설치기 자체는 Authenticode 미서명이다.
+- [게시 작업](https://github.com/saehajoo/MonglePet/actions/runs/48964779404) 성공 후 공개 목록과 설치본의 최신 판정을 검증했다. 1.10 이하에서 이번 버전으로 넘어갈 때는 직접 설치한다.
+
+## 이전 Windows 1.10.0 Preview 1
 
 Windows `1.10.0.25`를 Git 태그 `windows-v1.10.0-preview.1`과 GitHub Pre-release `MonglePet Windows 1.10.0 Preview 1`로 게시했다. 소스 커밋은 `687ecb8729287c1a997092ab178c09c3785b83bb`이며 원격 태그의 peeled commit과 일치한다.
 
@@ -20,9 +24,9 @@ Windows `1.10.0.25`를 Git 태그 `windows-v1.10.0-preview.1`과 GitHub Pre-rele
 - Windows·macOS 통합 다운로드 화면 전달 자료: [PREVIEW_DOWNLOAD_HANDOFF.md](../../../AGENTS/guides/PREVIEW_DOWNLOAD_HANDOFF.md)
 - 자체 웹사이트 반영과 운영 서버 배포는 별도 웹 저장소·서버 담당 범위다.
 
-## 현재 첫 Preview: EXE 설치기
+## Windows Preview EXE 설치기
 
-코드 서명 자격 증명이 없는 첫 Preview는 자체 웹사이트의 `MonglePet-Windows-<version>-x64-Setup.exe`를 기본 다운로드로 제공하고, GitHub Releases에 같은 파일과 `SHA256SUMS.txt`를 보조 사본으로 올린다. 설치기는 x64 unpackaged WinUI 3 앱과 .NET·Windows App SDK 런타임을 포함하며 관리자 권한 없이 현재 사용자에게 설치된다.
+코드 서명 자격 증명이 없는 Preview는 자체 웹사이트의 `MonglePet-Windows-<version>-x64-Setup.exe`를 기본 다운로드로 제공하고, GitHub Releases에 같은 파일과 `SHA256SUMS.txt`를 보조 사본으로 올린다. 설치기는 x64 unpackaged WinUI 3 앱과 .NET·Windows App SDK 런타임을 포함하며 관리자 권한 없이 현재 사용자에게 설치된다.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
@@ -43,7 +47,7 @@ Get-FileHash '.\dist\windows-exe\<version>\MonglePet-Windows-<version>-x64-Setup
 
 ## Windows Preview 업데이트 배포 절차
 
-공개된 1.10.0.25의 사용자는 업데이터 포함 버전을 직접 설치해야 한다. 이후 unpackaged x64 앱은 [Windows 전용 목록](https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/windows/latest.json)을 읽는다. 첫 게시 전에는 404가 정상이다. 기존 QA 모드와 MSIX는 조회하지 않는다. 마지막 조회와 건너뛴 빌드는 `%LOCALAPPDATA%\MonglePet.Updates\preview.json`에만 저장한다.
+공개된 1.10.0.25의 사용자는 업데이터 포함 버전을 직접 설치해야 한다. 이후 unpackaged x64 앱은 [Windows 전용 목록](https://raw.githubusercontent.com/saehajoo/MonglePet/main/updates/windows/latest.json)을 읽는다. 기존 QA 모드와 MSIX는 조회하지 않는다. 마지막 조회와 건너뛴 빌드는 `%LOCALAPPDATA%\MonglePet.Updates\preview.json`에만 저장한다.
 
 1. 최신 main에서 앱 버전 네 번째 숫자를 이전 빌드보다 높인다. 설치기와 체크섬을 준비하고 저장소 루트에서 아래 명령을 실행한다. `$assets`는 새 설치기 디렉터리, `$notes`는 일반 텍스트 변경사항 파일이다. 이전 게시본이 있으면 반드시 그 서명 목록을 유지한 상태에서 실행한다.
 2. 기본 `recommended`는 이전 필수 하한을 상속한다. 승인된 필수 배포만 `required`를 사용하고 변경사항에 이유를 명시한다. 서명 도구는 현재 사용자의 내보내기 금지 CNG 키 `MonglePet.Windows.Preview.Feed.v1`과 앱에 고정한 공개 키를 대조한다. 키를 잃으면 기존 설치본이 새 키를 신뢰하지 못하므로 수동 재설치 경로가 필요하다. 키를 덮어쓰거나 CI에 올리지 않는다.
