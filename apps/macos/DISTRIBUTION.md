@@ -23,7 +23,7 @@ Apple 공증과 티켓 부착이 모두 필요합니다.
 - 두 값이 바뀌면 `MonglePetVersionTests`의 기대값도 같은 커밋에서 갱신합니다.
 - `.monglepet` 패키지 스키마 버전은 앱 마케팅 버전과 별도로 관리합니다.
 
-현재 Preview 후보는 GitHub 앱 업데이트를 포함한 `1.11.0 (22)`입니다.
+현재 Preview 후보는 GitHub 앱 업데이트를 포함한 `1.11.0 (23)`입니다.
 기존 `1.10.0 (21)`에는 업데이터가 없어 첫 설치는 직접 해야 합니다.
 코드나 설정이 다시 바뀌면 빌드 번호와
 `MonglePetVersionTests` 기대값을 함께 올립니다.
@@ -128,20 +128,30 @@ Sparkle 도우미, 프레임워크와 앱을 안쪽부터 ad-hoc 서명합니다
 
 ```sh
 python3 apps/macos/Scripts/prepare-preview-feed.py \
-  dist/MonglePet-1.11.0-build.22-preview.zip \
+  dist/MonglePet-1.11.0-build.23-preview.zip \
   macos-v1.11.0-preview.1 /path/to/plain-summary.txt \
   --bin /path/to/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin
 ```
+
+   기본값은 권장입니다. 심각한 오류나 데이터 손상 위험 등으로 이전 빌드 모두에
+   필수 안내가 필요할 때만 위 명령 끝에 `--required`를 붙입니다. 변경 요약 앞부분에
+   위험과 업데이트 이유를 적습니다. 설치를 강제하지 않습니다.
+
+   필수 배포 시 XML에 `<sparkle:criticalUpdate sparkle:version="24"/>`처럼 해당 빌드를
+   기록합니다. 이후 권장 배포는 서명된 직전 기준을 자동으로 물려받습니다. 빌드 24가
+   필수이고 25가 권장이면 설치 빌드 23에는 25가 필수, 24에는 25가 권장입니다.
+   기준이 한번도 없었다면 요소를 생략합니다. 검증 도구는 삭제·하향과 임의 변경을
+   거부합니다. `python3 apps/macos/Scripts/test_preview_policy.py`로 정책을 확인합니다.
 
 3. 스크립트가 기존 피드 서명과 빌드 증가, 번들·태그 일치를 확인하고 ZIP과 새 XML에
    각각 서명합니다. 해당 소스 커밋의 macOS 태그로 GitHub Release 초안을 만들고
    다음 네 자산을 모두 첨부한 뒤 **Pre-release**로 게시합니다. 설명에는 지원 macOS,
    Developer ID 미서명·미공증, 최초 설치와 알려진 제한을 포함합니다.
 
-   - `MonglePet-1.11.0-build.22-preview.zip`
-   - `MonglePet-1.11.0-build.22-preview.zip.sha256`
-   - `MonglePet-1.11.0-build.22-preview.manifest.txt`
-   - `MonglePet-1.11.0-build.22-preview.appcast.xml`
+   - `MonglePet-1.11.0-build.23-preview.zip`
+   - `MonglePet-1.11.0-build.23-preview.zip.sha256`
+   - `MonglePet-1.11.0-build.23-preview.manifest.txt`
+   - `MonglePet-1.11.0-build.23-preview.appcast.xml`
 
 4. `.github/workflows/macos-preview-feed.yml`은 macOS Pre-release 게시 시 ZIP과 XML을
    다시 받아 공개 키로 두 서명을 검증합니다. 태그·URL·파일명·길이와 버전 검사를

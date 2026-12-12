@@ -8,12 +8,13 @@
 - 코드 변경 후 가장 좁은 관련 테스트부터 실행하고 영향 범위에 따라 검증을 확장한다.
 - 시간 기반 로직은 실제 대기 대신 주입 가능한 시계로 검증한다.
 
-## GitHub 업데이트 (D-141)
+## GitHub 업데이트 (D-141, D-142)
 
 - `AppUpdateTests`에서 숫자 버전과 빌드 증가, 엉뚱한 저장소·채널·URL 차단, Sparkle 선택적 delegate 연결을 검증한다.
-- `testAppUpdatesAppearInGeneralSettingsWithoutCheckingDuringQA`는 일반 화면에 두 컨트롤이 있고 테스트 중 외부 요청이 비활성인지 확인한다.
-- 별도 bundle ID·임시 키·격리 저장소로 시작 자동 조회 → 보류 → 자동 확인 OFF → 수동 확인 → 다운로드 → 설치 및 재시작 → 새 빌드 및 최신 상태를 확인한다. 손상된 ZIP·서명, 오프라인, 취소, 편집/저장 실패와 데이터 보존도 확인한다. 배포 피드에 시험용 키나 빌드를 게시하지 않는다.
+- `testAppUpdatesAppearInGeneralSettingsWithoutCheckingDuringQA`는 일반 화면에 조회 주기와 수동 확인이 있고 자동 확인 토글이 없으며 QA 중 외부 요청이 비활성인지 확인한다.
+- 별도 bundle ID·임시 키·격리 저장소로 자동 확인의 과거 OFF 값 및 최근 조회 시각이 있어도 매 실행 1회 조회하는지 확인한다. 권장 점 표시 → 수동 확인 → 건너뛰기 → 재실행과 필수 팝업 → 나중에 → 재실행 → 재안내를 검증한다. 이어 다운로드 → 설치 및 재시작 → 새 빌드와 최신 상태를 확인한다. 손상된 ZIP·서명, 오프라인, 취소, 편집/저장 실패와 데이터 보존도 확인한다. 배포 피드에 시험용 키나 빌드를 게시하지 않는다.
 - 실배포 검증은 `apps/macos/DISTRIBUTION.md`와 Windows 인계의 플랫폼별 조건을 따른다.
+- `python3 apps/macos/Scripts/test_preview_policy.py`로 서명 전후 필수 기준 상속·누락·하향·잘못된 값 차단을 검증한다.
 
 ## 공통 이동 범위·겹침 판정 회귀 (D-139)
 

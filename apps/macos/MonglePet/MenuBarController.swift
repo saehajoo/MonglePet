@@ -20,7 +20,7 @@ final class MenuBarController: NSObject {
     private let onOpenSettings: () -> Void
     private let onQuit: () -> Void
     var onShowUpdate: (() -> Void)?
-    private var updateVersion: String?
+    private var updateNotice: PreviewUpdateNotice?
     private var pets: [MenuBarPetState]
     private var isAllPaused: Bool
     private var resourceWarning: PetResourceWarning?
@@ -66,11 +66,11 @@ final class MenuBarController: NSObject {
         NSStatusBar.system.removeStatusItem(statusItem)
     }
 
-    func showUpdateReminder(_ version: String?) {
-        guard updateVersion != version else { return }
-        updateVersion = version
-        statusItem.button?.title = version == nil ? "" : " •"
-        statusItem.button?.toolTip = version.map { "몽글펫 \($0) 업데이트 가능" } ?? "MonglePet"
+    func showUpdateReminder(_ notice: PreviewUpdateNotice?) {
+        guard updateNotice != notice else { return }
+        updateNotice = notice
+        statusItem.button?.title = notice.map { $0.required ? " !" : " •" } ?? ""
+        statusItem.button?.toolTip = notice?.title ?? "MonglePet"
         rebuildMenu()
     }
 
@@ -177,9 +177,9 @@ final class MenuBarController: NSObject {
 
         menu.addItem(.separator())
 
-        if let updateVersion {
+        if let updateNotice {
             let update = NSMenuItem(
-                title: "몽글펫 \(updateVersion) 업데이트 보기…",
+                title: "\(updateNotice.title) 보기…",
                 action: #selector(showUpdate),
                 keyEquivalent: ""
             )

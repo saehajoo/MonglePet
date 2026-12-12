@@ -358,7 +358,7 @@
 - Apple Developer Program 가입 후 Developer ID 서명과 notarization
 - 1시간 메모리 증가 검사
 - 공증된 배포 파일 전체 회귀
-- D-141 macOS GitHub 업데이트의 실제 배포 간 검증, Windows 인계 구현과 공증 DMG 패키징
+- D-141·D-142 macOS GitHub 업데이트의 실제 배포 간 검증, Windows 인계 구현과 공증 DMG 패키징
 
 현재 성능 판단 기준:
 

@@ -30,6 +30,9 @@ obj/
 *.suo
 *.user
 
+# Python release tools
+__pycache__/
+
 # Temporary files
 *.swp
 *~

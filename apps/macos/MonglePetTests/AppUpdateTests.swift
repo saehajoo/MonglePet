@@ -42,6 +42,22 @@ final class AppUpdateTests: XCTestCase {
         }
     }
 
+    func testOnlyRequiredUpdatesInterruptAutomaticChecks() {
+        for required in [false, true] {
+            let notice = PreviewUpdateNotice(version: "1.11.1", build: "24", required: required, notes: nil)
+            XCTAssertEqual(notice.needsDialog(userInitiated: false), required)
+            XCTAssertTrue(notice.needsDialog(userInitiated: true))
+            XCTAssertTrue(notice.title.contains(required ? "필수 업데이트" : "권장 업데이트"))
+        }
+    }
+
+    func testScheduleAndConsentDefaults() {
+        let bundle = Bundle.main
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "SUScheduledCheckInterval") as? Int, 86_400)
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "SUEnableAutomaticChecks") as? Bool, true)
+        XCTAssertEqual(bundle.object(forInfoDictionaryKey: "SUAllowsAutomaticUpdates") as? Bool, false)
+    }
+
     @MainActor
     func testSparkleInvokesSecurityAndRestartDelegates() {
         let updates = AppUpdates()
@@ -49,7 +65,8 @@ final class AppUpdateTests: XCTestCase {
             "updater:shouldProceedWithUpdate:updateCheck:error:",
             "updaterShouldRelaunchApplication:",
             "standardUserDriverShouldHandleShowingScheduledUpdate:andInImmediateFocus:",
-            "standardUserDriverWillHandleShowingUpdate:forUpdate:state:"
+            "updater:userDidMakeChoice:forUpdate:state:",
+            "updaterDidNotFindUpdate:"
         ] {
             XCTAssertTrue(updates.responds(to: NSSelectorFromString(method)), method)
         }

@@ -353,8 +353,8 @@ final class AppCoordinator: NSObject {
     func startUpdates() {
         let updates = settingsWindowController.updates
         menuBarController?.onShowUpdate = { [weak updates] in updates?.check() }
-        updates.onReminder = { [weak self] version in
-            self?.menuBarController?.showUpdateReminder(version)
+        updates.onReminder = { [weak self] notice in
+            self?.menuBarController?.showUpdateReminder(notice)
         }
         updates.start { [weak self] in
             guard let self, !petLibrarySession.isImporting, !petLibrarySession.isExporting,

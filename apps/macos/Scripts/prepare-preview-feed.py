@@ -8,16 +8,11 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
+from preview_policy import SPARKLE, previous_threshold, require, NAMESPACE, set_priority
+
 ROOT = Path(__file__).resolve().parents[3]
 ACCOUNT = "kr.mapleroom.MonglePet.preview"
-NAMESPACE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
-SPARKLE = "{" + NAMESPACE + "}"
 ET.register_namespace("sparkle", NAMESPACE)
-
-
-def require(condition, message):
-    if not condition:
-        raise SystemExit(message)
 
 
 def main():
@@ -26,6 +21,8 @@ def main():
     parser.add_argument("tag")
     parser.add_argument("notes", type=Path, help="Plain text UTF-8 release summary")
     parser.add_argument("--bin", type=Path, required=True, help="Sparkle bin directory")
+    parser.add_argument("--required", action="store_true",
+                        help="Make this build required for all earlier builds. Otherwise inherit the prior threshold.")
     args = parser.parse_args()
     target = args.zip.with_suffix(".appcast.xml")
     require(not target.exists(), f"Refusing to overwrite {target}")
@@ -48,7 +45,9 @@ def main():
     signer = [args.bin / "sign_update", "--account", ACCOUNT]
     previous = ROOT / "updates/macos/appcast.xml"
     subprocess.run([*signer, "--verify", previous], check=True)
-    for item in ET.parse(previous).iter("item"):
+    items = ET.parse(previous).findall("./channel/item")
+    threshold = previous_threshold(items)
+    for item in items:
         require(int(build) > int(item.findtext(SPARKLE + "version")), "Build must increase")
         old = item.findtext(SPARKLE + "shortVersionString")
         require(tuple(map(int, version.split("."))) >= tuple(map(int, old.split("."))), "Downgrade")
@@ -60,6 +59,7 @@ def main():
     item = ET.SubElement(channel, "item")
     ET.SubElement(item, "title").text = f"MonglePet {version} ({build})"
     ET.SubElement(item, SPARKLE + "version").text = build
+    set_priority(item, threshold, args.required)
     ET.SubElement(item, SPARKLE + "shortVersionString").text = version
     ET.SubElement(item, SPARKLE + "minimumSystemVersion").text = info["LSMinimumSystemVersion"]
     ET.SubElement(item, "description", {SPARKLE + "format": "plain-text"}).text = args.notes.read_text(encoding="utf-8")

@@ -8,7 +8,7 @@
 
 | 상태 | 작업명 | 파일 | 마지막 갱신 |
 | --- | --- | --- | --- |
-| in_progress | GitHub 기반 앱 업데이트 | `tasks/2026-12-12-github-updates.md` | 2026-12-12 |
+| in_progress | GitHub 기반 앱 업데이트와 필수·권장 알림 | `tasks/2026-12-12-github-updates.md` | 2026-12-12 |
 | done | Windows 1.10.0 공통 이동 범위 Preview 릴리스 | `tasks/2026-12-04-windows-1-10-0-preview-release.md` | 2026-12-04 |
 | completed | macOS 1.10.0 공통 이동 범위 Preview 릴리스 | `tasks/2026-12-04-macos-1-10-0-preview-release.md` | 2026-12-04 |
 | in_progress | 공통 이동 범위·겹침 판정·설정 UX와 초기 부담 완화 | `tasks/2026-12-04-global-movement-boundary-and-alpha-hit-testing.md` | 2026-12-04 |

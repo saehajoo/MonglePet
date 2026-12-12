@@ -8,13 +8,9 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
+from preview_policy import SPARKLE, previous_threshold, require, validate_priority
+
 ROOT = Path(__file__).resolve().parents[3]
-SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
-
-
-def require(condition, message):
-    if not condition:
-        raise SystemExit(message)
 
 
 def verify(data, signature, public):
@@ -60,8 +56,10 @@ def main():
     require(enclosure.get("length") == str(archive.stat().st_size), "Incorrect file size")
     verify(archive.read_bytes(), enclosure.get(SPARKLE + "edSignature"), public)
     previous = (ROOT / "updates/macos/appcast.xml").read_bytes()
+    items = verify_feed(previous, public)
+    validate_priority(item, previous_threshold(items))
     if previous != feed.read_bytes():
-        for old in verify_feed(previous, public):
+        for old in items:
             require(int(build) > int(old.findtext(SPARKLE + "version")), "Stale build")
             prior = old.findtext(SPARKLE + "shortVersionString")
             require(tuple(map(int, version.split("."))) >= tuple(map(int, prior.split("."))), "Downgrade")

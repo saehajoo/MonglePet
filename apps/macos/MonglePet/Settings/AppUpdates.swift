@@ -24,48 +24,145 @@ nonisolated enum PreviewUpdatePolicy {
     }
 }
 
+nonisolated struct PreviewUpdateNotice: Equatable {
+    let version: String
+    let build: String
+    let required: Bool
+    let notes: String?
+
+    var priority: String { required ? "필수 업데이트" : "권장 업데이트" }
+    var title: String { "몽글펫 \(version) (\(build)) \(priority)" }
+
+    init(version: String, build: String, required: Bool, notes: String?) {
+        self.version = version
+        self.build = build
+        self.required = required
+        self.notes = notes
+    }
+
+    @MainActor init(_ item: SUAppcastItem) {
+        self.init(version: item.displayVersionString, build: item.versionString,
+                  required: item.isCriticalUpdate, notes: item.itemDescription)
+    }
+
+    func needsDialog(userInitiated: Bool) -> Bool {
+        required || userInitiated
+    }
+}
+
+/// Sparkle's default critical alert hides both Skip and Later. Keep Later available
+/// without stopping the pet or reserving a session for a quiet recommendation.
+@MainActor
+final class PreviewUpdateDriver: SPUStandardUserDriver {
+    private var alert: NSAlert?
+    private var respond: ((SPUUserUpdateChoice) -> Void)?
+
+    override func showUpdateFound(
+        with item: SUAppcastItem, state: SPUUserUpdateState,
+        reply: @escaping (SPUUserUpdateChoice) -> Void
+    ) {
+        let notice = PreviewUpdateNotice(item)
+        guard state.stage == .notDownloaded else {
+            super.showUpdateFound(with: item, state: state, reply: reply)
+            return
+        }
+        guard notice.needsDialog(userInitiated: state.userInitiated) else {
+            reply(.dismiss)
+            return
+        }
+        guard notice.required else {
+            super.showUpdateFound(with: item, state: state, reply: reply)
+            return
+        }
+
+        super.dismissUpdateInstallation()
+        let prompt = NSAlert()
+        prompt.alertStyle = .warning
+        prompt.messageText = notice.title
+        let summary = String((notice.notes ?? "").prefix(360))
+        prompt.informativeText = [
+            "현재 버전은 \(MonglePetAppVersion.current.displayText)입니다.",
+            summary, "지금 설치하지 않아도 몽글펫을 계속 사용할 수 있습니다."
+        ].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        let download = prompt.addButton(withTitle: "업데이트 다운로드")
+        let later = prompt.addButton(withTitle: "나중에")
+        // This modeless window is displayed directly, outside NSAlert.runModal().
+        prompt.layout()
+        download.target = self
+        download.action = #selector(downloadUpdate)
+        later.target = self
+        later.action = #selector(remindLater)
+        later.keyEquivalent = "\u{1b}"
+        alert = prompt
+        respond = reply
+        prompt.window.center()
+        showUpdateInFocus()
+    }
+
+    override func showUpdateInFocus() {
+        guard let alert else {
+            super.showUpdateInFocus()
+            return
+        }
+        NSApp.activate()
+        alert.window.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func downloadUpdate() { finish(.install) }
+    @objc private func remindLater() { finish(.dismiss) }
+
+    private func finish(_ choice: SPUUserUpdateChoice) {
+        let reply = respond
+        dismissUpdateInstallation()
+        reply?(choice)
+    }
+
+    override func dismissUpdateInstallation() {
+        respond = nil
+        alert?.window.orderOut(nil)
+        alert = nil
+        super.dismissUpdateInstallation()
+    }
+}
+
 @MainActor
 final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
-    @Published private var controller: SPUStandardUpdaterController?
+    private var updater: SPUUpdater?
     private var prepareForRestart: () -> Bool = { false }
-    var onReminder: ((String?) -> Void)?
+    var onReminder: ((PreviewUpdateNotice?) -> Void)?
 
-    @Published private(set) var automatic = false
     @Published private(set) var canCheck = false
     @Published private(set) var lastCheck: Date?
-    @Published private(set) var available: String?
+    @Published private(set) var available: PreviewUpdateNotice? {
+        didSet { onReminder?(available) }
+    }
     @Published private(set) var failure: String?
 
-    var isReady: Bool { controller != nil }
-
     func start(prepareForRestart: @escaping () -> Bool) {
-        guard controller == nil else { return }
+        guard updater == nil else { return }
         self.prepareForRestart = prepareForRestart
-        let driver = SPUStandardUpdaterController(
-            startingUpdater: false, updaterDelegate: self, userDriverDelegate: self
-        )
-        let updater = driver.updater
+        let driver = PreviewUpdateDriver(hostBundle: .main, delegate: self)
+        let updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: driver, delegate: self)
         do {
             try updater.start()
         } catch {
             failure = "업데이트를 시작할 수 없습니다. \(error.localizedDescription)"
             return
         }
-        controller = driver
-        updater.publisher(for: \.canCheckForUpdates)
-            .assign(to: &$canCheck)
-        updater.publisher(for: \.lastUpdateCheckDate)
-            .assign(to: &$lastCheck)
-        updater.publisher(for: \.automaticallyChecksForUpdates)
-            .assign(to: &$automatic)
-    }
+        self.updater = updater
+        updater.publisher(for: \.canCheckForUpdates).assign(to: &$canCheck)
+        updater.publisher(for: \.lastUpdateCheckDate).assign(to: &$lastCheck)
 
-    func setAutomatic(_ enabled: Bool) {
-        controller?.updater.automaticallyChecksForUpdates = enabled
+        // Migrate the old opt-out. Start one check before Sparkle schedules its first
+        // cycle on the next run loop. Sparkle owns subsequent 24-hour checks.
+        if !updater.automaticallyChecksForUpdates {
+            updater.automaticallyChecksForUpdates = true
+        }
+        updater.checkForUpdatesInBackground()
     }
 
     func check() {
-        guard let updater = controller?.updater, updater.canCheckForUpdates else { return }
+        guard let updater, updater.canCheckForUpdates else { return }
         failure = nil
         updater.checkForUpdates()
     }
@@ -75,6 +172,7 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         updateCheck: SPUUpdateCheck
     ) throws {
         guard item.installationType == "application", !item.isDeltaUpdate, !item.isInformationOnlyUpdate,
+              !item.isMajorUpgrade,
               PreviewUpdatePolicy.accepts(
                 item.fileURL, version: item.displayVersionString,
                 build: item.versionString, installed: MonglePetAppVersion.current
@@ -83,6 +181,20 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
                 NSLocalizedDescriptionKey: "몽글펫 macOS Preview 배포 파일을 확인할 수 없습니다."
             ])
         }
+
+        // Sparkle evaluates the signed criticalUpdate threshold against CFBundleVersion.
+        available = PreviewUpdateNotice(item)
+    }
+
+    func updaterDidNotFindUpdate(_ updater: SPUUpdater) {
+        available = nil
+    }
+
+    func updater(
+        _ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice,
+        forUpdate item: SUAppcastItem, state: SPUUserUpdateState
+    ) {
+        if choice == .skip && !item.isCriticalUpdate { available = nil }
     }
 
     func updaterShouldRelaunchApplication(_ updater: SPUUpdater) -> Bool {
@@ -114,27 +226,12 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         failure = "업데이트를 완료하지 못했습니다. \(error.localizedDescription)"
     }
 
-    // Menu-bar apps may have no active window. Show a quiet reminder until the
-    // user opens the update, then let Sparkle handle download, cancel and install.
     var supportsGentleScheduledUpdateReminders: Bool { true }
 
     func standardUserDriverShouldHandleShowingScheduledUpdate(
         _ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool
     ) -> Bool {
-        immediateFocus
-    }
-
-    func standardUserDriverWillHandleShowingUpdate(
-        _ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState
-    ) {
-        failure = nil
-        available = update.displayVersionString
-        if !handleShowingUpdate { onReminder?(available) }
-    }
-
-    func standardUserDriverWillFinishUpdateSession() {
-        available = nil
-        onReminder?(nil)
+        update.isCriticalUpdate
     }
 }
 
@@ -143,21 +240,25 @@ struct AppUpdateSection: View {
 
     var body: some View {
         Section("앱 업데이트") {
-            Toggle("자동으로 업데이트 확인", isOn: Binding(
-                get: { updates.automatic }, set: { updates.setAutomatic($0) }
-            ))
-            .disabled(!updates.isReady)
-            .accessibilityIdentifier("monglepet.settings.automaticUpdates")
+            if let notice = updates.available {
+                LabeledContent("최신 버전", value: "\(notice.version) (\(notice.build))")
+                Label(notice.priority, systemImage: notice.required ? "exclamationmark.triangle.fill" : "arrow.up.circle")
+                    .foregroundStyle(notice.required ? Color.orange : Color.accentColor)
+                if let notes = notice.notes, !notes.isEmpty {
+                    DisclosureGroup("변경사항 보기") {
+                        Text(verbatim: notes).textSelection(.enabled)
+                    }
+                    .id(notice.build)
+                }
+            }
             HStack {
-                if let version = updates.available {
-                    Text("새 버전 \(version) 사용 가능")
-                } else if let date = updates.lastCheck {
+                if let date = updates.lastCheck {
                     Text("마지막 확인 \(date.formatted(date: .abbreviated, time: .shortened))")
                 } else {
                     Text("아직 확인하지 않았습니다.")
                 }
                 Spacer()
-                Button(updates.available == nil ? "지금 확인…" : "업데이트 보기…") {
+                Button(updates.available == nil ? "업데이트 확인…" : "업데이트 보기…") {
                     updates.check()
                 }
                 .disabled(!updates.canCheck)
@@ -167,9 +268,10 @@ struct AppUpdateSection: View {
                 Text(failure).foregroundStyle(.orange)
                 Link("GitHub에서 배포 목록 보기", destination: URL(string: "https://github.com/saehajoo/MonglePet/releases")!)
             }
-            Text("앱 시작 시와 실행 중에 하루 한 번 GitHub에서 새 macOS Preview를 확인합니다. 다운로드와 설치는 직접 선택합니다.")
+            Text("앱을 시작할 때마다, 실행 중에는 24시간마다 GitHub에서 확인합니다. 필수 업데이트도 나중에 설치할 수 있습니다.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .accessibilityIdentifier("monglepet.settings.updateSchedule")
         }
     }
 }

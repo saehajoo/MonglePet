@@ -152,7 +152,8 @@ final class MonglePetUITests: XCTestCase {
         let check = app.buttons["monglepet.settings.checkForUpdates"]
         XCTAssertTrue(check.waitForExistence(timeout: 5))
         XCTAssertFalse(check.isEnabled)
-        XCTAssertTrue(app.descendants(matching: .any)["monglepet.settings.automaticUpdates"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["monglepet.settings.automaticUpdates"].exists)
+        XCTAssertTrue(app.staticTexts["monglepet.settings.updateSchedule"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["monglepet.settings.appVersion"].exists)
     }
 
