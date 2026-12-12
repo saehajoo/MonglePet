@@ -1173,6 +1173,12 @@ UI 테스트는 앱 실행과 접근성 자동화가 가능한 macOS 세션에�
 마지막 갱신: 2026-09-09
 
 
+## Windows Preview 앱 업데이트 검증 (2026-12-12)
+
+- 저장소 루트에서 `dotnet test apps/windows/tests/MonglePet.Core.Tests --filter FullyQualifiedName~PreviewFeedTests`와 `dotnet test apps/windows/tests/MonglePet.Shell.Tests --filter FullyQualifiedName~PreviewClientTests`를 실행한다. Debug·Release 빌드 후 각 구성에서 `dotnet test apps/windows/MonglePet.slnx -c <구성> --no-build`로 확장한다.
+- 2026-12-12 두 구성 빌드 경고·오류 0, 각 410건 통과. Activity 27, Core 93, Packages 30, PetLibrary 107, Settings 113, Shell 40. 공개 Windows 1.10.0.25 설치기를 실제 다운로드 코드로 받아 검증했다.
+- [격리 시험 기록](../work_plans/tasks/2026-12-12-windows-github-updates.md)에서 Windows 경고와 설치 취소 후 26 유지 및 원본·시험 사본 각 84개 파일 일치를 확인했다. 27 교체·재시작, 별도 Windows 계정, 로그인 실행, 편집·저장 실패 중 설치 보류, 절전 복귀와 공개 버전 간 설치는 남았다. GitHub Actions의 게시 검증은 릴리스 승인 후 진행한다.
+
 ## Windows 1.10.0 Preview 게시 검증 (2026-12-04)
 
 - 배포 계약 9개, Debug·Release 각 396개( Activity 27 / Core 82 / Packages 30 / PetLibrary 107 / Settings 113 / Shell 37 ), 두 구성 빌드 경고·오류 0, 최종 publish의 격리 네이티브 통합 54개 통과.

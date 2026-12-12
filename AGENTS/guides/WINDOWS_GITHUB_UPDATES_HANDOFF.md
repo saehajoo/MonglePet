@@ -1,6 +1,8 @@
 # GitHub 앱 업데이트 Windows 인계
 
-2026-12-12 · D-141 · D-142 · Windows 구현 전
+2026-12-12 · D-141 · D-142 · Windows 구현 후 공개 검증 대기
+
+아래는 최초 인계 기준이다. 실제 Windows 진행 상황은 [작업 계획](../work_plans/tasks/2026-12-12-windows-github-updates.md), 운영 키와 GitHub 게시 순서는 [Windows 배포 절차](../../apps/windows/distribution/README.md)를 따른다. 기존 1.10.0.25에는 업데이터가 없다.
 
 ## 목표와 현재 경계
 
