@@ -19,9 +19,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.10.0</Version>
-    <AssemblyVersion>1.10.0.25</AssemblyVersion>
-    <FileVersion>1.10.0.25</FileVersion>
+    <Version>1.11.0</Version>
+    <AssemblyVersion>1.11.0.26</AssemblyVersion>
+    <FileVersion>1.11.0.26</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

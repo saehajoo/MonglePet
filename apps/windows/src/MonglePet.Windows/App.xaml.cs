@@ -1014,7 +1014,7 @@ public partial class App : Application
         _settingsPersistence.SaveLatest();
     }
 
-    private bool CanInstallUpdate()
+    internal bool CanInstallUpdate()
     {
         if (_isQuitting || !_isRuntimeInitialized || !SettingsStore.IsWritingEnabled ||
             PetExportCoordinator.State.Status == PetPackageExportCoordinatorStatus.Running ||

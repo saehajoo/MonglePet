@@ -1,5 +1,11 @@
 # MonglePet Windows 웹 배포
 
+## 게시 승인 대기 중인 Windows 1.11.0 Preview 1
+
+[릴리스 노트](releases/1.11.0-preview.1.md) · [후보 빌드 및 설치 검증](../../../AGENTS/work_plans/tasks/2026-12-12-windows-1-11-0-preview-release.md)
+
+후보는 `1.11.0.26`이며 첫 권장 배포로 준비한다. 공개 목록은 승인 후 GitHub Actions가 교체한다. 로컬 시험용 27 빌드는 게시하지 않는다.
+
 ## 현재 게시된 Preview
 
 Windows `1.10.0.25`를 Git 태그 `windows-v1.10.0-preview.1`과 GitHub Pre-release `MonglePet Windows 1.10.0 Preview 1`로 게시했다. 소스 커밋은 `687ecb8729287c1a997092ab178c09c3785b83bb`이며 원격 태그의 peeled commit과 일치한다.
@@ -49,6 +55,12 @@ dotnet run --project apps/windows/tools/PreviewFeed -- verify $tag $assets
 
 3. 확인과 게시 승인 후 `windows-vX.Y.Z-preview.N` GitHub Pre-release 초안에 EXE, SHA256SUMS.txt, 생성된 latest.json을 모두 올린 뒤 게시한다. 게시 이벤트에서 `windows-preview-feed.yml`이 원격 자산을 다시 받아 서명, 태그, 버전 증가, 필수 하한, 크기와 SHA-256을 검증한 뒤 main의 목록만 교체한다. 실패 시 이전 목록을 유지하고 원인 해소 후 재실행한다. raw 캐시 갱신 후 실제 앱 조회와 원격 파일 해시도 확인한다.
 4. 이 서명은 버전 정보와 EXE의 해시를 보호한다. EXE 자체의 Authenticode는 미적용이다. Windows 보안 경고를 유지하며 향후 코드 서명으로 전환할 때 예상 게시자와 인증서 검증을 함께 추가한다. 설치 마법사가 종료 요청을 보내면 편집·가져오기·내보내기·저장 문제를 먼저 해소한다. 마지막 페이지에서 실행 선택을 유지하면 새 프로세스가 시작된다.
+
+### 서명 키 점검과 분실 대응
+
+- 게시 준비 전 배포용 Windows 계정에서 `dotnet run --project apps/windows/tools/PreviewFeed -- check-key`를 실행한다. 현재 사용자 전용, 내보내기 금지, 서명 전용 P-256 및 앱 공개 키 일치를 검사하고 임의 바이트 서명을 검증한다. 공개 키의 SPKI SHA-256은 `975640A1C93E293966F8851A58246EA06402A3D397751D1583115D8170CB3258`이다.
+- 개인 키 파일을 복사하거나 로그에 기록하지 않는다. PC 교체나 계정 초기화 전에 키 접근을 다시 검사하고, 기존 키를 사용할 수 있을 때 새 공개 키를 신뢰하는 전환 버전과 이전 목록 검증 절차를 먼저 준비한다. 설치본·사용자 데이터 백업에는 서명 키가 포함되지 않는다.
+- 키를 찾지 못하면 게시를 멈추고 기존 PC와 사용자 계정을 확인한다. 자동으로 새 키를 생성하거나 서명 검사를 해제하지 않는다. 복구할 수 없으면 새 키와 공개 키 지문을 별도 검토하고 이전 키를 신뢰하는 사용자에게 공식 수동 설치 경로를 안내한다. 새 신뢰 기준과 이전 필수 하한을 검증하는 배포 도구 변경을 승인한 후에만 새 목록을 게시한다.
 
 ## 향후 서명된 MSIX·App Installer 채널
 

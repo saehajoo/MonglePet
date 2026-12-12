@@ -23,6 +23,52 @@ public sealed class PreviewClientTests : IDisposable
     private Task<string> Get(PreviewClient client, CancellationToken token = default) =>
         client.DownloadAsync(Release, root, new Progress<double>(), token);
 
+    private sealed class CancelOnProgress(CancellationTokenSource cancellation) : IProgress<double>
+    {
+        public double Percent { get; private set; }
+        public void Report(double value)
+        {
+            Percent = value;
+            cancellation.Cancel();
+        }
+    }
+
+    [Fact]
+    public async Task CancellingAfterFirstWriteRemovesPartialFileAndAllowsRetry()
+    {
+        var data = new byte[200_000];
+        var release = Release with { Bytes = data.Length, Sha256 = Convert.ToHexString(SHA256.HashData(data)) };
+        using var client = new PreviewClient(new Handler(_ => Body(data)));
+        using var cancellation = new CancellationTokenSource();
+        var progress = new CancelOnProgress(cancellation);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.DownloadAsync(release, root, progress, cancellation.Token));
+        Assert.InRange(progress.Percent, 1, 99);
+        Assert.Empty(Directory.GetFiles(root));
+        var path = await client.DownloadAsync(release, root, new Progress<double>(), default);
+        Assert.Equal(data, await File.ReadAllBytesAsync(path));
+        Assert.Single(Directory.GetFiles(root));
+    }
+
+    [Fact]
+    public async Task NetworkAndTimeoutFailuresDoNotPoisonTheNextDownload()
+    {
+        int calls = 0;
+        using var client = new PreviewClient(new Handler(_ => ++calls switch
+        {
+            1 => throw new HttpRequestException("offline"),
+            2 => throw new TaskCanceledException("timeout"),
+            3 => new(HttpStatusCode.ServiceUnavailable),
+            _ => Body(Data)
+        }));
+        await Assert.ThrowsAsync<HttpRequestException>(() => Get(client));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Get(client));
+        await Assert.ThrowsAsync<HttpRequestException>(() => Get(client));
+        Assert.Empty(Directory.GetFiles(root));
+        Assert.Equal(Data, await File.ReadAllBytesAsync(await Get(client)));
+        Assert.Single(Directory.GetFiles(root));
+    }
+
     [Fact]
     public async Task CancelThenRetryAndCheckAgainBeforeLaunch()
     {

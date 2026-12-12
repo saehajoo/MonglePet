@@ -55,6 +55,7 @@ public sealed partial class MainPage
             OverlaySettings before = app.CurrentSettings.Overlay;
             sliders[0].Value = 100;
             Check(app.CurrentSettings.Overlay == before, "draft edits do not change runtime or persisted settings");
+            Check(!app.CanInstallUpdate(), "unapplied movement edits block installer launch and shutdown");
             Check(sliders.All(s => s.Minimum == 0 && s.Maximum == 100), "all margin sliders retain a nonempty 0..100 range");
             Invoke(IndividualBoundaryEditor, "전체 영역으로 초기화");
             sliders[0].Value = 20;
@@ -66,6 +67,16 @@ public sealed partial class MainPage
             sliders[0].Value = 60;
             Invoke(IndividualBoundaryEditor, "되돌리기");
             Check(Math.Abs(sliders[0].Value - 20) < .001, "revert restores the saved margin");
+            Check(app.CanInstallUpdate(), "reverting edits permits installation");
+            using (var pending = new PendingEdit(this))
+                Check(!app.CanInstallUpdate(), "pending editor operation blocks installation");
+            using (File.Open(app.SettingsStore.SettingsPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                Check(!app.RetryCurrentSettingsSave() && app.SettingsSaveFailureMessage != null,
+                    "locked QA settings file produces a save failure");
+                Check(!app.CanInstallUpdate(), "failed settings save blocks installation");
+            }
+            Check(app.RetryCurrentSettingsSave() && app.CanInstallUpdate(), "successful save retry permits installation");
             IndividualBoundaryEditor.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
             await Task.Delay(250);
             await CaptureQaLayoutAsync(window,Path.Combine(root,"margin-layout.png"));

@@ -109,6 +109,7 @@ internal sealed class PreviewUpdater(Func<bool> canInstall) : IDisposable
                 : release.Number.Revision == preferences.Skipped && release.Number > Current ? "건너뛴 업데이트가 있습니다."
                 : "최신 버전입니다.";
         }
+        catch (OperationCanceledException) when (disposed) { return; }
         catch (Exception e) { Status = Failure(e); }
         finally
         {
@@ -172,6 +173,7 @@ internal sealed class PreviewUpdater(Func<bool> canInstall) : IDisposable
             verified = path;
             Status = VerifiedMessage;
         }
+        catch (OperationCanceledException) when (disposed) { return; }
         catch (OperationCanceledException) when (operation.IsCancellationRequested) { Status = "다운로드를 취소했습니다."; }
         catch (Exception e) { Status = Failure(e); }
         finally
@@ -206,6 +208,12 @@ internal sealed class PreviewUpdater(Func<bool> canInstall) : IDisposable
                 Status = "설치기가 닫혔습니다. 다시 설치할 수 있습니다.";
             }
         }
+        catch (OperationCanceledException) when (disposed)
+        {
+            // Inno requests normal shutdown before replacing the running app.
+            // The next process cleans up the installer after the handoff.
+            return;
+        }
         catch (System.ComponentModel.Win32Exception) { Status = "설치기 실행이 취소되었거나 Windows에서 차단했습니다."; }
         catch (Exception e)
         {
@@ -227,6 +235,7 @@ internal sealed class PreviewUpdater(Func<bool> canInstall) : IDisposable
 
     public void Dispose()
     {
+        if (disposed) return;
         disposed = true;
         timer.Stop();
         lifetime.Cancel();
